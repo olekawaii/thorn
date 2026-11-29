@@ -10,11 +10,11 @@ include frame
 
 let pad_right_inf the 
     fn list frame list frame 
-    lambda v cat v cycle lift_list new_frame
+    lambda v cat v cycle lift_list frame_new
 
 let pad_left the 
     fn nat fn list frame list frame
-    lambda n cat replicate nat_to_whole n new_frame
+    lambda n cat replicate nat_to_whole n frame_new
 
 --  Layers two videos together. The output video 
 --  will have the length of the larger one

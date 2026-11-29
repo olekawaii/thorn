@@ -2,8 +2,8 @@ include video
 
 let sleeping_cat the list frame take nat_to_whole xvi layer
     entirely shift_by pos xxi pos ii layer
-        cycle slow ii append new_frame entirely 
-            shift_by pos iv pos iv 
+        cycle slow ii append frame_new entirely
+            shift_by pos iv pos iv
             snore
         cycle loop for v extend art xv iv
              n_n .--.    . .777.7777....7. n_n .--.     ..777.7777.....7
@@ -14,7 +14,7 @@ let sleeping_cat the list frame take nat_to_whole xvi layer
             (-.-, (__`.    77777|77777....(-.-, (__`.    77777|77777....
                        .   ...........7...           :   ...........7...
                         '  ............7..           |   ...........7...
-    cycle lift_list layer_frames 
+    cycle lift_list layer_frames
         layer_frames couch shift_by pos xvi pos v lamp
         layer_frames
             shift_by pos v pos vii paintings
@@ -40,7 +40,7 @@ _________777777777
   / : \  ..7.7.7..
 
 let lamp the frame first_frame art vii v
-  ___  ..777.. 
+  ___  ..777..
  /   \ .7|||7.
 '''"```7777777
    |   ...7...

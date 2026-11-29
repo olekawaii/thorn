@@ -100,20 +100,18 @@ type new_frame contains
 let new_new_frame the new_frame unsafe_frame
     frame_size one one
     offset zero zero
-    cons cons empty_grid_cell nil nil
+    cons cons grid_cell_empty nil nil
 
 let apply_old_frames_to_video the 
     fn list frame fn video video
     lambda o lambda unsafe_video n
         unsafe_video zip_with_leftover_right
-            lambda frame _ c  zip_with_leftover_right
+            lambda frame c zip_with_leftover_right
                 zip_with_leftover_right
                     lambda o lambda n match o
-                        case empty_grid_cell          n
-                        case full_grid_cell c         c
-                        case filter_grid_cell f       f n
-                the list list grid_cell map_list
-                    lambda horizontal _ r  r
-                    c
+                        case grid_cell_empty          n
+                        case grid_cell_full c         c
+                        case grid_cell_filter f       f n
+                c
             o
             n

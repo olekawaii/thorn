@@ -693,11 +693,8 @@ pub fn build_tokens_from_art(
         let mut frame_commands = LinkedList::new();
         output.push_back(build_token("cons", &mark));
         frame_buffer.push_back(build_token("frame", &mark));
-        frame_buffer.push_back(build_token("nil", &mark));
         for line in i.into_iter().rev() {
             frame_buffer.push_back(build_token("cons", &mark));
-            frame_buffer.push_back(build_token("horizontal", &mark));
-            frame_buffer.push_back(build_token("nil", &mark));
             for ((x, y), (c1, c2)) in line.into_iter() {
                 frame_buffer.push_back(build_token("cons", &mark));
                 let c1_char = c1.value;
@@ -709,7 +706,7 @@ pub fn build_tokens_from_art(
                     }
                 }
                 if c2_char == '&' {
-                    frame_buffer.push_back(build_token("empty_grid_cell", &mark));
+                    frame_buffer.push_back(build_token("grid_cell_empty", &mark));
                     video_commands.push_back(build_token("layer", &mark));
                     if index != 0 {
                         video_commands.push_back(build_token("for", &mark));
@@ -721,28 +718,28 @@ pub fn build_tokens_from_art(
                     continue;
                 }
                 if c2_char == '.' {
-                    frame_buffer.push_back(build_token("empty_grid_cell", &mark));
+                    frame_buffer.push_back(build_token("grid_cell_empty", &mark));
                     continue;
                 }
                 if c2_char == '#' {
-                    frame_buffer.push_back(build_token("empty_grid_cell", &mark));
+                    frame_buffer.push_back(build_token("grid_cell_empty", &mark));
                     frame_commands.push_back(build_token("layer_frames", &mark));
                     build_shift_by(x as i32, y as i32, &mut frame_commands, &mark);
                     frame_commands.push_back(build_token(char_to_str(c1_char), &c1.mark));
                     continue;
                 }
                 if c2_char == '?' {
-                    frame_buffer.push_back(build_token("filter_grid_cell", &mark));
+                    frame_buffer.push_back(build_token("grid_cell_filter", &mark));
                     frame_buffer.push_back(build_token(char_to_str(c1_char), &c1.mark));
                     continue;
                 }
                 if c2_char == '<' {
-                    frame_buffer.push_back(build_token("filter_grid_cell", &mark));
+                    frame_buffer.push_back(build_token("grid_cell_filter", &mark));
                     frame_buffer.push_back(build_token("recolor_character", &mark));
                     frame_buffer.push_back(build_token(char_to_str(c1_char), &c1.mark));
                     continue;
                 }
-                frame_buffer.push_back(build_token("full_grid_cell", &mark));
+                frame_buffer.push_back(build_token("grid_cell_full", &mark));
                 match (c1_char, c2_char) {
                     (_, ' ') => return Err(make_error(ParseError::InvalidColor, c2.mark)),
                     (_, '|') => {

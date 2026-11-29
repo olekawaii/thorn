@@ -1,11 +1,11 @@
---       _                             
---    __| |_ __ __ _  __ _  ___  _ __  
---   / _` | '__/ _` |/ _` |/ _ \| '_ \ 
+--       _
+--    __| |_ __ __ _  __ _  ___  _ __
+--   / _` | '__/ _` |/ _` |/ _ \| '_ \
 --  | (_| | | | (_| | (_| | (_) | | | |
 --   \__,_|_|  \__,_|\__, |\___/|_| |_|
---                   |___/             
+--                   |___/
 
-include video
+include video debug
 
 type palette contains palette color color color         -- skin, eye, wing
 
@@ -15,9 +15,10 @@ let dragon the fn palette list frame lambda p take nat_to_whole xii layer
     layer
         cycle entirely by xxiv shift east dragon_tail p
         cycle entirely shift_by pos xxi pos vii loop center_head p
-    cycle entirely shift_by pos xxvii pos iv layer
-        right_half p
-        for vi rotate entirely shift west entirely flip_over_y right_half p
+    cycle match entirely by iii shift north right_half p
+        case r layer
+            entirely shift_by pos xxvii zero r
+            for vi rotate entirely flip_over_y nat_to_whole xxvii r
 
 let center_head the fn palette list frame lambda palette s e _ art xii ix
    )  (     ...7..7.....    )  (    ....7..7....     )  (   .....7..7...
@@ -61,17 +62,17 @@ _     3.....__    33....___   333...___,  3333..___)  1333.. __)  .113..
 
 let right_half the fn palette list frame lambda bind p palette s _ _ layer
     layer
-        entirely shift_by pos vi pos vii layer
+        entirely shift_by pos vi pos vi layer
             cycle cat
-                loop extend blow p
-                loop entirely by ii shift south roar p
-            cycle for iii rotate_right entirely by xv shift east fire
-        cycle slow ii entirely shift_by pos iv neg i art v ii
+                loop entirely by ii shift north extend blow p
+                loop roar p
+            cycle for iii rotate_right entirely shift_by pos xiv pos ii fire
+        cycle slow ii entirely shift_by pos iv zero art v ii
             ) /  s|s..\ (  s|s..
             [_nm ssss. [_nm.ssss
     layer
-        cycle entirely shift_by pos xi pos i append new_frame dragon_wing p
-        cycle for ii rotate for ii extend art x vii
+        cycle entirely shift_by pos xi pos ii append frame_new dragon_wing p
+        cycle entirely shift north for ii rotate for ii extend art x vii
                  /  / .....s||s.     /  / .....s||s.
             _..-   /  ssss|||s.._..-   (  ssss|||s..
                   (   ||||||s...        \ ||||||||s.

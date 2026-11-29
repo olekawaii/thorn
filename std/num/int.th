@@ -19,6 +19,18 @@ let compare_int the
         case tuple _     pos _     lt
         case tuple _     neg _     gt
 
+let max the 
+    fn int fn int int
+    lambda x lambda y match compare_int x y
+        case gt     x
+        case _      y
+
+let min the 
+    fn int fn int int
+    lambda x lambda y match compare_int x y
+        case lt     x
+        case _      y
+
 let eq_int the 
     fn int fn int bool 
     lambda x lambda y eq_ordering eq compare_int x y

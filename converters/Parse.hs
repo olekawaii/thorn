@@ -147,9 +147,9 @@ type Horizontal = ([Character], [Character])
 type Video = [Frame]
 
 parseGridCell :: [String] -> (Character, [String])
-parseGridCell ("empty_grid_cell": xs) = (Space, xs)
-parseGridCell ("filter_grid_cell": "<lambda>" : xs) = (Space, xs)
-parseGridCell ("full_grid_cell": xs) = parseChar xs
+parseGridCell ("grid_cell_empty": xs) = (Space, xs)
+parseGridCell ("grid_cell_filter": "<lambda>" : xs) = (Space, xs)
+parseGridCell ("grid_cell_full": xs) = parseChar xs
 
 parseRow :: [String] -> ([Character], [String])
 parseRow ("nil" : xs) = ([], xs)
@@ -157,12 +157,11 @@ parseRow ("cons" : xs) = let (char, other) = parseGridCell xs in
     first (char :) (parseRow other)
 
 parseHorizontal :: [String] -> (Horizontal, [String])
-parseHorizontal ("horizontal" : xs) =
+parseHorizontal (xs) =
     let
-        (a, other)  = parseRow xs
-        (b, other2) = parseRow other
+        (b, other)  = parseRow xs
     in
-        ((a, b), other2)
+        (([], b), other)
 
 parseColumn :: [String] -> (Column, [String])
 parseColumn ("nil" : xs) = ([], xs)
@@ -172,10 +171,9 @@ parseColumn ("cons" : xs) = let (hor, other) = parseHorizontal xs in
 parseNewFrame :: [String] -> (Frame, [String])
 parseNewFrame ("frame" : xs) =
     let
-        (a, other)  = parseColumn xs
-        (b, other2) = parseColumn other
+        (b, other)  = parseColumn xs
     in
-        ((a, b), other2)
+        (([], b), other)
 
 parseNewVideo :: [String] -> (Video, [String])
 parseNewVideo ("nil" : xs) = ([], xs)

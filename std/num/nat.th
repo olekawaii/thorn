@@ -38,6 +38,7 @@ let compare_nat the
         case tuple succ a succ b     compare_nat a b
         case tuple succ _ one        gt
         case tuple one    succ _     lt
+        case tuple one    one        eq
 
 let eq_nat the fn nat fn nat bool 
     lambda x lambda y eq_ordering eq compare_nat x y

@@ -42,5 +42,5 @@ let layer_x_apart the
     fn nat fn list frame frame
     lambda x lambda f foldr
         layer_frames
-        new_frame
+        frame_new
         continuously by x shift east f
