@@ -22,7 +22,7 @@ use std::{
     rc::Rc,
 };
 
-use crate::parse::Type;
+use crate::parse::{Type, CompilationError};
 
 type MarkIndex = u16;
 type PatternIndex = u16;
@@ -122,61 +122,6 @@ fn debug_expression_helper(
             eprintln!("f");
             panic!();
         }
-    }
-}
-
-#[derive(Debug)]
-enum RuntimeError {
-    EvaluatedUndefined,
-    EvaluatedBottom,
-    UnmatchedPattern(Expression, Vec<String>),
-}
-
-impl ErrorType for RuntimeError {
-    fn gist(&self) -> &'static str {
-        match self {
-            Self::UnmatchedPattern { .. } => "does not cover all patterns",
-            Self::EvaluatedUndefined => "entered undefined code",
-            Self::EvaluatedBottom => "evaluated a bottom _|_",
-        }
-    }
-
-    fn phase(&self) -> &'static str {
-        "RUNTIME"
-    }
-}
-
-impl std::fmt::Display for RuntimeError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::EvaluatedUndefined => write!(f, "evaluated an undefined expression"),
-            Self::UnmatchedPattern(expr, names) => write!(
-                f,
-                "a value did not match the patterns\nthe value was \x1b[97m{}\x1b[0m",
-                debug_print(expr, names)
-            ),
-            Self::EvaluatedBottom => write!(
-                f,
-                "attempted to evaluate a bottom expression.\n\
-                    this expression will never return a value"
-            ),
-        }
-    }
-}
-
-#[allow(unused)]
-fn debug_print(expr: &Expression, names: &Vec<String>) -> String {
-    match expr {
-        Expression::Tree { root, arguments } => {
-            let mut s = debug_print(root, names);
-            arguments.iter().for_each(|x| {
-                let a = debug_print(x, names);
-                s.push_str(&a);
-            });
-            s
-        }
-        Expression::DataConstructor(x) => format!(" {}", names[*x as usize]),
-        _ => " _".to_string(),
     }
 }
 
@@ -356,7 +301,7 @@ impl Expression {
                     Err(x) => {
                         let Ok(mut inner) = (*x).try_borrow_mut() else {
                             let error = make_error(
-                                RuntimeError::EvaluatedBottom,
+                                CompilationError::EvaluatedBottom,
                                 marks[mark.unwrap() as usize].clone(),
                             );
                             eprintln!("{error}");
@@ -389,10 +334,10 @@ impl Expression {
                             } => {
                                 if !matches_expression(*pattern, &mut i, names, marks, patterns) {
                                     let error = Error {
-                                        error_type: Box::new(RuntimeError::UnmatchedPattern(
+                                        error_type: CompilationError::UnmatchedPattern(
                                             std::mem::take(&mut i),
                                             names.clone(),
-                                        )),
+                                        ),
                                         mark: marks[*mark as usize].clone(),
                                         note: None,
                                     };
@@ -435,10 +380,10 @@ impl Expression {
                             }
                         }
                         let error = Error {
-                            error_type: Box::new(RuntimeError::UnmatchedPattern(
+                            error_type: CompilationError::UnmatchedPattern(
                                 std::mem::take(&mut matched_on),
                                 names.clone(),
-                            )),
+                            ),
                             mark: marks[mark as usize].clone(),
                             note: None,
                         };
@@ -448,7 +393,7 @@ impl Expression {
                 }
                 Expression::Undefined(mark) => {
                     let error = Error {
-                        error_type: Box::new(RuntimeError::EvaluatedUndefined),
+                        error_type: CompilationError::EvaluatedUndefined,
                         mark: marks[mark as usize].clone(),
                         note: None,
                     };

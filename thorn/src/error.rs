@@ -106,15 +106,15 @@ pub fn show_mark(mark: Mark, message: &'static str) -> String {
 
 #[derive(Debug)]
 pub struct Error {
-    pub error_type: Box<dyn ErrorType>,
+    pub error_type: crate::parse::CompilationError,
     pub mark: Mark,
     pub note: Option<String>,
 }
 
-pub fn make_error(error: impl ErrorType + 'static, mark: Mark) -> Error {
+pub fn make_error(error: crate::parse::CompilationError, mark: Mark) -> Error {
     Error {
         mark,
-        error_type: Box::new(error),
+        error_type: error,
         note: None,
     }
 }

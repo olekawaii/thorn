@@ -16,7 +16,6 @@
 mod error;
 mod parse;
 mod runtime;
-mod tokens;
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -31,7 +30,7 @@ use crate::parse::{
     parse_expression, parse_the,
 };
 use crate::runtime::Expression;
-use crate::tokens::{BlockTraversal, tokenize_block};
+use crate::parse::{BlockTraversal, tokenize_block};
 
 const MAIN_EXPR: &str = "/tmp/thorn-input-expr";
 
@@ -186,7 +185,7 @@ fn repl() -> std::io::Result<()> {
                     } else {
                         ""
                     };
-                indent = tokens::indentation_length(&line) / 4;
+                indent = parse::indentation_length(&line) / 4;
                 indent += 1;
                 if words.contains(&"forall") && !words.contains(&"type") && !words.contains(&"let")
                 {
@@ -286,7 +285,7 @@ fn compile_block(temp_file_name: u16, loaded: &mut parse::LoadedExpressions) -> 
     let mut temp_local_vars = LocalVars { vars: Vec::new() };
     let file_name = get_file_name(temp_file_name);
     let text = std::fs::read_to_string(file_name).unwrap();
-    let block = tokens::tokenize_file(&text, temp_file_name)?
+    let block = parse::tokenize_file(&text, temp_file_name)?
         .into_iter()
         .next()
         .unwrap();

@@ -1,29 +1,6 @@
-use crate::error::*;
 use std::collections::LinkedList;
 
 const INDENTATION: u8 = 4;
-
-#[derive(Debug)]
-pub enum ParseError {
-    // ConflictingAllignment,
-    BadIndentation(u32),
-    TrailingCharacters,
-    InvalidColor,
-    // InvalidName,
-    ExpectedRoman,
-    UnexpectedKeyword,
-    // ExpectedAKeyword,
-    ExpectedKeyword(Keyword),
-    BadArtLength { width: usize, got: usize },
-    BadArtHeight { height: usize, got: usize },
-    UnexpectedEnd,
-    UnexpectedEndLine,
-    ArtMissingArgs,
-    TranspOnChar,
-    ColorOnSpace,
-    CantHaveIndents,
-    ExpectedNumBranches(u32),
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Keyword {
@@ -117,7 +94,7 @@ impl<'a> BlockTraversal<'a> {
     pub fn expect_no_indents(bt: Option<Self>, mark: &'a Mark) -> Result<Self> {
         match bt {
             Some(x) => Ok(x),
-            None => Err(make_error(ParseError::CantHaveIndents, mark.clone())),
+            None => Err(make_error(CompilationError::CantHaveIndents, mark.clone())),
         }
     }
 
@@ -130,7 +107,7 @@ impl<'a> BlockTraversal<'a> {
             Err(_) => return Ok(()),
         };
         Err(make_error(
-            ParseError::TrailingCharacters,
+            CompilationError::TrailingCharacters,
             token_mark.clone(),
         ))
     }
@@ -138,7 +115,7 @@ impl<'a> BlockTraversal<'a> {
     pub fn next_token_in_line(mut self) -> Result<(Token<'a>, &'a Mark, Self)> {
         if self.reached_end_of_line() {
             return Err(make_error(
-                ParseError::UnexpectedEndLine,
+                CompilationError::UnexpectedEndLine,
                 self.block.get_line_end_mark(),
             ));
         }
@@ -157,7 +134,7 @@ impl<'a> BlockTraversal<'a> {
     pub fn next(self) -> Result<NextOutput<'a>> {
         if self.reached_end_of_block() {
             return Err(make_error(
-                ParseError::UnexpectedEnd,
+                CompilationError::UnexpectedEnd,
                 self.block.get_line_end_mark(),
             ));
         }
@@ -173,7 +150,7 @@ impl<'a> BlockTraversal<'a> {
             && v.len() != branch_count
         {
             return Err(make_error(
-                ParseError::ExpectedNumBranches(branch_count as u32),
+                CompilationError::ExpectedNumBranches(branch_count as u32),
                 self.block.get_line_end_mark(),
             ));
         }
@@ -184,7 +161,7 @@ impl<'a> BlockTraversal<'a> {
         let (token, mark, bt) = self.next_token_in_line_fallthrough()?;
         if token != Token::Keyword(keyword) {
             return Err(make_error(
-                ParseError::ExpectedKeyword(keyword),
+                CompilationError::ExpectedKeyword(keyword),
                 mark.clone(),
             ));
         }
@@ -196,7 +173,7 @@ impl<'a> BlockTraversal<'a> {
         if let Token::Word(w) = token {
             Ok((w, mark, bt))
         } else {
-            Err(make_error(ParseError::UnexpectedKeyword, mark.clone()))
+            Err(make_error(CompilationError::UnexpectedKeyword, mark.clone()))
         }
     }
 }
@@ -232,78 +209,6 @@ pub fn tokenize_file<'a>(input: &'a str, file_index: u16) -> Result<Vec<Block<'a
         }
     }
     Ok(output)
-}
-
-impl ErrorType for ParseError {
-    fn gist(&self) -> &'static str {
-        match self {
-            // Self::ConflictingAllignment => "conflicting allignment",
-            Self::ExpectedNumBranches(_) => "unexpected number of branches",
-            Self::TrailingCharacters => "trailing characters",
-            Self::BadIndentation(_) => "bad indentation length",
-            Self::InvalidColor => "invalid color",
-            Self::ColorOnSpace => "can only be used with non-spaces",
-            Self::TranspOnChar => "unexpected character",
-            Self::ArtMissingArgs => "art expected more arguments",
-            Self::UnexpectedEnd => "unexpected end",
-            Self::UnexpectedEndLine => "unexpected end of line",
-            Self::ExpectedKeyword(_) => "expected a keyword",
-            // Self::InvalidName => "invalid name",
-            Self::ExpectedRoman => "expected a roman numeral",
-            Self::UnexpectedKeyword => "unexpected keyword",
-            Self::BadArtLength { .. } => "line length not divisible by 2*width",
-            Self::BadArtHeight { .. } => "number of lines not divisible by height",
-            // Self::ExpectedAKeyword => "expected a keyword",
-            Self::CantHaveIndents => "beginning here",
-        }
-    }
-
-    fn phase(&self) -> &'static str {
-        "PARSE"
-    }
-}
-
-impl std::fmt::Display for ParseError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::UnexpectedKeyword => write!(f, "encountered an unexpected keyword"),
-            Self::TrailingCharacters => write!(f, "expected an end to the expression"),
-            Self::ColorOnSpace => write!(
-                f,
-                "colors can not be used on spaces. instead use \x1b[97m.\x1b[90m or \x1b[97m|\x1b[90m"
-            ),
-            Self::TranspOnChar => write!(
-                f,
-                "colors \x1b[97m.\x1b[90m and \x1b[97m|\x1b[90m can only be used with spaces to mark transparency"
-            ),
-            Self::UnexpectedEnd => write!(f, "unexpected end to block"),
-            Self::UnexpectedEndLine => write!(f, "expected the line to continue"),
-            Self::ExpectedKeyword(k) => write!(f, "expected the keyword \x1b[97m{}\x1b[90m", k),
-            // Self::InvalidName => write!(f, "invalid keyword or variable name"),
-            Self::BadIndentation(n) => {
-                write!(f, "expected an indentation length of \x1b[97m{}\x1b[90m", n)
-            }
-            Self::ExpectedNumBranches(n) => {
-                write!(f, "expected \x1b[97m{}\x1b[90m branches after this line", n)
-            }
-            Self::BadArtLength { width, got } => write!(
-                f,
-                "expected line length to be divisible hy {}, but it has {got} chars",
-                width * 2,
-            ),
-            Self::BadArtHeight { height, got } => write!(
-                f,
-                "expected number of lines to be divisible hy {height}, but it has {got} lines",
-            ),
-            Self::CantHaveIndents => write!(
-                f,
-                "this block has indented branches. They are not
-allowed in this context. If you want them, move
-this block into its own branch"
-            ),
-            _ => write!(f, "todo"),
-        }
-    }
 }
 
 pub fn char_to_str(val: char) -> &'static str {
@@ -370,10 +275,10 @@ pub fn parse_art(
     let number_of_lines = text.len();
     if !number_of_lines.is_multiple_of(height) {
         return Err(Error {
-            error_type: Box::new(ParseError::BadArtHeight {
+            error_type: CompilationError::BadArtHeight {
                 height,
                 got: number_of_lines,
-            }),
+            },
             mark,
             note: None,
         });
@@ -382,7 +287,7 @@ pub fn parse_art(
         let length = line.len();
         if length % (width * 2) != 0 {
             return Err(Error {
-                error_type: Box::new(ParseError::BadArtLength { width, got: length }),
+                error_type: CompilationError::BadArtLength { width, got: length },
                 mark: line[length - 1].mark.clone(),
                 note: None,
             });
@@ -490,7 +395,7 @@ pub fn tokenize_block<'a>(
             length: first_line_indentation as u8,
         };
         return Err(make_error(
-            ParseError::BadIndentation(expected_indentation),
+            CompilationError::BadIndentation(expected_indentation),
             mark,
         ));
     }
@@ -597,11 +502,11 @@ fn tokenize_line(
             "undefined" => Token::Keyword(Keyword::Undefined),
             "art" => {
                 let Some((column, x, length)) = words.next() else {
-                    return Err(make_error(ParseError::ArtMissingArgs, token_mark));
+                    return Err(make_error(CompilationError::ArtMissingArgs, token_mark));
                 };
                 let Some(x) = parse_roman_numeral(x) else {
                     return Err(make_error(
-                        ParseError::ExpectedRoman,
+                        CompilationError::ExpectedRoman,
                         Mark {
                             column,
                             length,
@@ -611,14 +516,14 @@ fn tokenize_line(
                 };
                 let Some((column, y, length)) = words.next() else {
                     return Err(make_error(
-                        ParseError::ArtMissingArgs,
+                        CompilationError::ArtMissingArgs,
                         token_mark,
                         //Mark { character: character, ..mark }
                     ));
                 };
                 let Some(y) = parse_roman_numeral(y) else {
                     return Err(make_error(
-                        ParseError::ExpectedRoman,
+                        CompilationError::ExpectedRoman,
                         Mark {
                             column,
                             length,
@@ -702,7 +607,7 @@ pub fn build_tokens_from_art(
                 if matches!((c1_char, c2_char), (_, '.') | (_, '|')) {
                     match c1_char {
                         ' ' => (),
-                        _ => return Err(make_error(ParseError::TranspOnChar, c2.mark)),
+                        _ => return Err(make_error(CompilationError::TranspOnChar, c2.mark)),
                     }
                 }
                 if c2_char == '&' {
@@ -741,7 +646,7 @@ pub fn build_tokens_from_art(
                 }
                 frame_buffer.push_back(build_token("grid_cell_full", &mark));
                 match (c1_char, c2_char) {
-                    (_, ' ') => return Err(make_error(ParseError::InvalidColor, c2.mark)),
+                    (_, ' ') => return Err(make_error(CompilationError::InvalidColor, c2.mark)),
                     (_, '|') => {
                         frame_buffer.push_back(build_token("cell_space", &c1.mark));
                     }
@@ -850,7 +755,7 @@ pub fn build_tokens_from_art(
                             '~' => "tilde",
                             ' ' => {
                                 return Err(Error {
-                                    error_type: Box::new(ParseError::ColorOnSpace),
+                                    error_type: CompilationError::ColorOnSpace,
                                     mark: c2.mark,
                                     note: None,
                                 });

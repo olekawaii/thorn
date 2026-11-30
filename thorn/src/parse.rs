@@ -23,7 +23,6 @@ use std::sync::Mutex; // TODO use for passing in type parse_expression
 
 use crate::error::{DEBUG_INFO, Error, ErrorType, Mark, Marked, Result, get_file_name, make_error};
 use crate::runtime::{Expression, Pattern};
-use crate::tokens::*;
 
 pub static TYPES: Mutex<Option<GlobalTypes>> = Mutex::new(None);
 
@@ -42,6 +41,49 @@ pub enum CompilationError {
     MultipleDeclarations(u16),
     // TypeAnnotationNeeded,
     RedundentPattern,
+
+
+    // ConflictingAllignment,
+    BadIndentation(u32),
+    TrailingCharacters,
+    InvalidColor,
+    // InvalidName,
+    ExpectedRoman,
+    UnexpectedKeyword,
+    // ExpectedAKeyword,
+    ExpectedKeyword(Keyword),
+    BadArtLength { width: usize, got: usize },
+    BadArtHeight { height: usize, got: usize },
+    UnexpectedEnd,
+    UnexpectedEndLine,
+    ArtMissingArgs,
+    TranspOnChar,
+    ColorOnSpace,
+    CantHaveIndents,
+    ExpectedNumBranches(u32),
+
+    /* runtime errors */
+    EvaluatedUndefined,
+    EvaluatedBottom,
+    UnmatchedPattern(Expression, Vec<String>),
+}
+
+include!("tokens.rs");
+
+#[allow(unused)]
+fn debug_print(expr: &Expression, names: &Vec<String>) -> String {
+    match expr {
+        Expression::Tree { root, arguments } => {
+            let mut s = debug_print(root, names);
+            arguments.iter().for_each(|x| {
+                let a = debug_print(x, names);
+                s.push_str(&a);
+            });
+            s
+        }
+        Expression::DataConstructor(x) => format!(" {}", names[*x as usize]),
+        _ => " _".to_string(),
+    }
 }
 
 impl ErrorType for CompilationError {
@@ -60,6 +102,29 @@ impl ErrorType for CompilationError {
             Self::TypeNotInScope(_) => "type not in scope",
             Self::TypeMismatch(_, _) => "of unexpected type",
             Self::BadFile(_) => "couldn't find file",
+
+            // Self::ConflictingAllignment => "conflicting allignment",
+            Self::ExpectedNumBranches(_) => "unexpected number of branches",
+            Self::TrailingCharacters => "trailing characters",
+            Self::BadIndentation(_) => "bad indentation length",
+            Self::InvalidColor => "invalid color",
+            Self::ColorOnSpace => "can only be used with non-spaces",
+            Self::TranspOnChar => "unexpected character",
+            Self::ArtMissingArgs => "art expected more arguments",
+            Self::UnexpectedEnd => "unexpected end",
+            Self::UnexpectedEndLine => "unexpected end of line",
+            Self::ExpectedKeyword(_) => "expected a keyword",
+            // Self::InvalidName => "invalid name",
+            Self::ExpectedRoman => "expected a roman numeral",
+            Self::UnexpectedKeyword => "unexpected keyword",
+            Self::BadArtLength { .. } => "line length not divisible by 2*width",
+            Self::BadArtHeight { .. } => "number of lines not divisible by height",
+            // Self::ExpectedAKeyword => "expected a keyword",
+            Self::CantHaveIndents => "beginning here",
+
+            Self::UnmatchedPattern { .. } => "does not cover all patterns",
+            Self::EvaluatedUndefined => "entered undefined code",
+            Self::EvaluatedBottom => "evaluated a bottom _|_",
         }
     }
 
@@ -125,6 +190,52 @@ consider including it with \x1b[97minclude {}\x1b[90m",
                 } else {
                     String::new()
                 }
+            ),
+            Self::UnexpectedKeyword => write!(f, "encountered an unexpected keyword"),
+            Self::TrailingCharacters => write!(f, "expected an end to the expression"),
+            Self::ColorOnSpace => write!(
+                f,
+                "colors can not be used on spaces. instead use \x1b[97m.\x1b[90m or \x1b[97m|\x1b[90m"
+            ),
+            Self::TranspOnChar => write!(
+                f,
+                "colors \x1b[97m.\x1b[90m and \x1b[97m|\x1b[90m can only be used with spaces to mark transparency"
+            ),
+            Self::UnexpectedEnd => write!(f, "unexpected end to block"),
+            Self::UnexpectedEndLine => write!(f, "expected the line to continue"),
+            Self::ExpectedKeyword(k) => write!(f, "expected the keyword \x1b[97m{}\x1b[90m", k),
+            // Self::InvalidName => write!(f, "invalid keyword or variable name"),
+            Self::BadIndentation(n) => {
+                write!(f, "expected an indentation length of \x1b[97m{}\x1b[90m", n)
+            }
+            Self::ExpectedNumBranches(n) => {
+                write!(f, "expected \x1b[97m{}\x1b[90m branches after this line", n)
+            }
+            Self::BadArtLength { width, got } => write!(
+                f,
+                "expected line length to be divisible hy {}, but it has {got} chars",
+                width * 2,
+            ),
+            Self::BadArtHeight { height, got } => write!(
+                f,
+                "expected number of lines to be divisible hy {height}, but it has {got} lines",
+            ),
+            Self::CantHaveIndents => write!(
+                f,
+                "this block has indented branches. They are not
+allowed in this context. If you want them, move
+this block into its own branch"
+            ),
+            Self::EvaluatedUndefined => write!(f, "evaluated an undefined expression"),
+            Self::UnmatchedPattern(expr, names) => write!(
+                f,
+                "a value did not match the patterns\nthe value was \x1b[97m{}\x1b[0m",
+                debug_print(expr, names)
+            ),
+            Self::EvaluatedBottom => write!(
+                f,
+                "attempted to evaluate a bottom expression.\n\
+                    this expression will never return a value"
             ),
             _ => write!(f, "todo"),
         }
@@ -649,7 +760,7 @@ fn parse_pattern_helper<'a>(
             patterns.push(pat);
             Ok((patterns.len() as u16 - 1, ret_bt))
         }
-        Token::Keyword(_) => Err(make_error(ParseError::UnexpectedKeyword, root_mark.clone())),
+        Token::Keyword(_) => Err(make_error(CompilationError::UnexpectedKeyword, root_mark.clone())),
         Token::Word(name) if name.starts_with('_') => Ok((0, Some(bt))),
         Token::Word(name) => {
             if let Some(GlobalVarData {
@@ -1064,10 +1175,9 @@ fn figure_out_type<'a>(
                             generics,
                         ) {
                             Ok((var_t, Some(arg_count))) => cut_off_n(&var_t, arg_count).clone(),
-                            _ => {
-                                // TODO pattern match on error
-                                continue;
-                            }
+                            Err(Error { error_type: CompilationError::CannotInferType, .. }) 
+                                | Ok(_) => continue,
+                            Err(e) => return Err(e),
                         }
                     }
                     _ => continue, // add error to vec
@@ -1211,7 +1321,7 @@ pub fn parse_expression<'a>(
                         root_type.final_type().clone()
                     }
                     Token::Keyword(_) => {
-                        return Err(make_error(ParseError::UnexpectedKeyword, mark.clone()));
+                        return Err(make_error(CompilationError::UnexpectedKeyword, mark.clone()));
                     }
                 }
             };
@@ -1478,7 +1588,7 @@ pub fn extract_name_and_generics<'a>(
             }
             _ => Err(Error {
                 mark: mark1.clone(),
-                error_type: Box::new(ParseError::UnexpectedKeyword),
+                error_type: CompilationError::UnexpectedKeyword,
                 note: Some(String::from(
                     "\x1b[90mexpected one of \x1b[97mlet type forall\x1b[90m",
                 )),
@@ -1546,7 +1656,7 @@ fn parse_type_helper<'a>(
                     .get(word)
                     .ok_or(Error {
                         mark: mark.clone(),
-                        error_type: Box::new(CompilationError::TypeNotInScope(word.to_string())),
+                        error_type: CompilationError::TypeNotInScope(word.to_string()),
                         note: None,
                     })?
                     .clone(),
