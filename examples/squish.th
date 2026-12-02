@@ -1,12 +1,12 @@
 include video
 
-let squish the list frame take nat_to_whole xii layer
+let squish the list frame take whole xii layer
     cycle lift_list layer_frames 
         by xxxvi shift east block
         by xxiv shift west block
     entirely by xii shift west cycle cat
         squish_animation
-        take nat_to_whole vi continuously by ii shift east 
+        take whole vi continuously by ii shift east 
             cycle lift_list first_frame reverse squish_animation
 
 let squish_art the list frame entirely by xxiv shift east art x vi
@@ -25,7 +25,7 @@ let squish_art the list frame entirely by xxiv shift east art x vi
 
 let squish_animation the list frame layer
     squish_art
-    replicate nat_to_whole vi layer_frames
+    replicate whole vi layer_frames
         by xxiv shift west first_frame squish_art
         layer_frames 
             by xii shift east first_frame reverse squish_art

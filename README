@@ -83,7 +83,7 @@ Otherwise:
         $ ./scripts/build.sh
 
     This installs thorn (the interpreter), th2sh, and th2gif to
-    ~/.local/bin (make sure it's in your $PATH). It also installs the 
+    ~/.local/bin (make sure it's in your $PATH). It also installs the
     fonts used by th2gif to ~/.local/share/thorn/fonts
 
 thorn works like a calculator. It parses and compiles the source code
@@ -266,7 +266,6 @@ decides its color. Here's the table of supported art syntax
        +------+-------+-----------------------------------------+
        | left | right |                 effect                  |
        +------+-------+-----------------------------------------+
-       | CHAR | 0     | black (same as background)              |
        | CHAR | 1     | Red                                     |
        | CHAR | 2     | Green                                   |
        | CHAR | 3     | Yellow                                  |
@@ -276,10 +275,10 @@ decides its color. Here's the table of supported art syntax
        | CHAR | 7     | White                                   |
        | CHAR | VAR   | Uses VAR as the color                   |
        |      | |     | Space cell                              |
-       |      | .     | Transparent                             |
-       | VAR  | $     | uses VAR as the cell  (ascii + color)   |
+       |      | .     | Hole (transparent)                      |
+       |      | @     | Drill (makes all cells beneath holes)   |
        | VAR  | #     | layers the frame VAR on top             |
-       | VAR  | ?     | applies fn VAR to the cell below        |
+       | VAR  | ?     | uses the cell VAR instead               |
        | VAR  | <     | recolor cell bolew to color VAR         |
        +------+-------+-----------------------------------------+
        where    VAR  is a single-letter variable name
@@ -293,11 +292,12 @@ custom palette type.
 
     let main the list frame dragon_roar dragon_p_default
 
-    type dragon_p contains dragon_p
-        color    -- skin
-        color    -- bone
-        color    -- eye
-        color    -- wing
+    type dragon_p contains
+        dragon_p
+            color    -- skin
+            color    -- bone
+            color    -- eye
+            color    -- wing
 
     let dragon_p_default the dragon_p dragon_p cyan white yellow green
 
@@ -318,6 +318,59 @@ custom palette type.
             /    (       s||||s.......
                \  \,A,A  |||s||sbbbb..
                 `----.-' ....ssssssss.
+
+=====================   COMPOSING ANIMATIONS   =========================
+
+In the obove example, I defined dragon_roar and dragon_tail, as well
+as the center_head in the introduction. As suspected, these are parts
+of one larger animation. A major benefit of splitting them up by parts
+is to reduce the ammount of repetitive art that has to be drawn. For
+instance, the dragon in total has 12 frames of animation, but the tail
+only ever has 2. It would be a waste of space and time to have to draw
+the tail swinging for 12 frames.
+
+Most animations can be composed through a combination of layers, shifts,
+and concatinations.
+
+    cat a b         concatinates 2 videos (lists) into a single video.
+                    Since a video is just a list of frames, any
+                    function that works on generic lists can be used
+                    on videos.
+
+    layer t b       layers videos one on top of each other (t on top).
+                    The resulting length is that of the larger one.
+
+    shift_by x y    shifts a frame by the offset (x, y). Note that this
+                    function takes a frame, not a list of frames. Many
+                    functions such as dye, flip_over_y, map_frame, etc.
+                    take a single frame as an input. To apply it to the
+                    entire video, use (entirely)
+                    (e.g. entirely shift_by pos ix pos vi my_video)
+
+                    Note that a frame is defined as a 2d array of cells
+                    with (0,0) at the bottom left. This means any cells
+                    with negative coordinates get chopped off. Avoid
+                    shifting in the negative direction.
+
+    cycle a         makes a video infinitely long by recursively
+                    concatinating it with itself. This function is very
+                    useful for resizing looping videos.
+
+    take n v        takes the first n frames of v. You can use it to
+                    make infinite videos finite. If v's length is less
+                    than n, v is returned as is. The type of n is whole
+                    so use (whole xiv) instead of (xiv).
+
+    see std/art/frame.th and std/collections/list for other functions
+
+to merge center_head and dragon_tail into a single animation (a
+head with a tail):
+
+    let abomination the list frame
+        take whole vi                 -- lcm of 3 and 2 (lengths)
+            layer
+                cycle entirely shift_by zero    pos iv center_head
+                cycle entirely shift_by pos iii zero   dragon_tail
 
 ===========================   RECURSION   ==============================
 

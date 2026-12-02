@@ -1,18 +1,14 @@
 include video
 
---  Frames should be shifted as fare southwest as
+--  Frames should be shifted as far southwest as
 --  possible. This makes it easier to move them 
---  around. Use debug_video to make sure they
+--  around. Use debug_location to make sure they
 --  lign up.
 --
 --  I will add a frame counter and more in the
 --  future
 
-let debug_video the 
-    fn list frame list frame
-    entirely debug_frame
-
-let debug_frame the 
+let debug_location the 
     fn frame frame
     lambda f layer_frames f first_frame bottom_left_corner
 
@@ -21,3 +17,22 @@ let bottom_left_corner art viii iv
 |       1.......
 |       1.......
 +-------11111111
+
+let debug_chars the fn frame frame lambda f map_frame 
+    lambda c cell_full
+        match c
+            case cell_drill           commercial_at
+            case cell_hole            full_stop
+            case cell_space           vertical_line
+            case cell_recolor _       less_than_sign
+            case cell_full _ col      match col
+                case black                digit_zero
+                case red                  digit_one
+                case green                digit_two
+                case yellow               digit_three
+                case blue                 digit_four
+                case magenta              digit_five
+                case cyan                 digit_six
+                case white                digit_seven
+        white
+    make_frame_a_rectangle nat_to_whole lxxx f

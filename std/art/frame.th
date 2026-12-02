@@ -1,35 +1,83 @@
 include prelude char video
 
--- A frame is just a 2d grid of cells. The first
--- row is the row at the bottom.
+--  A frame is just a 2d grid of cells. The first row is the row
+--  at the bottom.
 
 type frame contains
-    frame list list grid_cell
+    frame list list cell
 
 let frame_new the frame frame nil
 
-type grid_cell contains
-    grid_cell_full     cell
-    grid_cell_empty
-    grid_cell_filter   fn cell cell
+--  cell represents a transformation each grid cell makes as
+--  it's layered on another. Importantly it preserves the
+--  property where (layer a layer b c = layer layer a b c);
+--  e.g. the timing of cells being layered doesn't matter. It
+--  also means that things like cell_drill can't be one-time
+--  use; instead, cell_drill drills the entire stack.
+--
+--  The drills are useful for cutting off chunks of animations
+--  using art blocks. They are effectively cell_spaces that
+--  can be removed. You should use clear_frame_effects to remove
+--  drills and recolors.
+
+type cell contains
+    cell_full visible_character color     -- char
+    cell_space                            -- space character
+    cell_hole                             -- transparent
+    cell_drill                            -- makes all cells beneath holes
+    cell_recolor color                    -- recolor all cells beneath
+
+let layer_cells the
+    fn cell fn cell cell
+    lambda t lambda b match tuple t b
+        case tuple cell_hole       x                    x
+        case tuple x               cell_hole            x
+        case tuple cell_recolor _  cell_space           cell_space
+        case tuple cell_recolor c  cell_recolor _       cell_recolor c
+        case tuple cell_recolor c  cell_full v _        cell_full v c
+        case tuple cell_recolor _  cell_drill           cell_drill       -- nice
+        case
+            either
+                tuple cell_space      _
+                tuple cell_full _ _   _
+                tuple cell_drill      _
+            t
+
+let clear_cell_effects the fn cell cell lambda x match x
+    case either cell_drill cell_recolor _       cell_hole
+    case _                                      x
+
+let map_over_char the
+    fn
+        fn visible_character visible_character
+        fn cell cell
+    lambda f lambda x match x
+        case cell_full c color            cell_full f c color
+        case _                            x
+
+let recolor_cell the
+    fn color fn cell cell
+    lambda c lambda x match x
+        case cell_full a _                cell_full a c
+        case cell_recolor _               cell_recolor c
+        case _                            x
 
 let by the fn nat fn fn frame frame fn frame frame repeat
 
---  shift_by x y shifts the frame by the x and y
---  values
+--  shift_by x y shifts the frame by the x and y values
 
 let shift_by the
     fn int fn int fn frame frame
     lambda x lambda y match
         the fn frame frame match x
-            case pos a         by a shift east
-            case neg a         by a shift west
-            case zero          identity
+            case pos a      by a shift east
+            case neg a      by a shift west
+            case zero       identity
         case fx match
             the fn frame frame match y
-                case pos a         by a shift north
-                case neg a         by a shift south
-                case zero          identity
+                case pos a      by a shift north
+                case neg a      by a shift south
+                case zero       identity
             case fy compose fx fy
 
 type direction contains
@@ -44,7 +92,7 @@ let shift the
         case north   cons nil f
         case south   drop nat_to_whole one f
         case east    map_list
-            cons grid_cell_empty
+            cons cell_hole
             f
         case west    map_list
             drop nat_to_whole one
@@ -53,7 +101,7 @@ let shift the
 let shift_up the fn frame frame lambda frame f frame cons nil f
 
 let shift_right the fn frame frame lambda frame f frame map_list
-    cons grid_cell_empty
+    cons cell_hole
     f
 
 --  layer_frames a b layers a on top of b
@@ -69,52 +117,31 @@ let max_whole the fn whole fn whole whole
     lambda x lambda y from_some
         int_to_whole max whole_to_int x whole_to_int y
 
---  flip_over_y s f takes the first s columns of
---  the frame f and reverses their order
+--  flip_over_y s f takes the first s columns of the frame f and
+--  reverses their order and flips characters
 
 let flip_over_y the
     fn whole fn frame frame
-    lambda n lambda f match make_frame_a_rectangle n f
-        case frame f frame map_list
-            compose
-                the fn list grid_cell list grid_cell reverse
-                map_list
-                    map_over_grid_cell flip_over_y_char
-            f
+    lambda n lambda f match
+        make_frame_a_rectangle n map_frame map_over_char flip_over_y_visible f
+        case frame f    frame map_list reverse f
 
---  Recolor all the cells in a frame to the given
---  color
+--  Recolor all the cells in a frame to the given color
 
 let dye the
     fn color fn frame frame
-    lambda color map_frame lambda c match c
-        case cell_space        cell_space
-        case cell ch _         cell ch color
+    lambda c map_frame recolor_cell c
 
---  The following are helper functions you
---  probably don't need
-
-let map_over_grid_cell the
-    fn fn cell cell fn grid_cell grid_cell
-    lambda f lambda x match x
-        case grid_cell_full a       grid_cell_full f a
-        case _                      x
+--  Map a function over every cell in a frame
 
 let map_frame the fn fn cell cell fn frame frame
     lambda f lambda frame x frame map_list
-        map_list
-            map_over_grid_cell f
+        map_list f
         x
 
-let layer_cells the fn grid_cell fn grid_cell grid_cell
-    lambda t lambda b match t
-        case grid_cell_empty      b
-        case grid_cell_full _     t
-        case grid_cell_filter f   match b
-            case grid_cell_empty        grid_cell_filter f
-            case grid_cell_full c       grid_cell_full f c
-            case grid_cell_filter g     grid_cell_filter
-                lambda x f g x
+--  ------------------------------------------------------------
+--  The following are helper functions you probably don't need
+--  ------------------------------------------------------------
 
 let make_frame_a_rectangle the
     fn whole fn frame frame
@@ -123,6 +150,6 @@ let make_frame_a_rectangle the
             lambda x zip_with_leftover
                 layer_cells
                 take n x
-                replicate n grid_cell_empty
+                replicate n cell_hole
             f
 

@@ -604,14 +604,14 @@ pub fn build_tokens_from_art(
                 frame_buffer.push_back(build_token("cons", &mark));
                 let c1_char = c1.value;
                 let c2_char = c2.value.to_ascii_lowercase();
-                if matches!((c1_char, c2_char), (_, '.') | (_, '|')) {
+                if matches!((c1_char, c2_char), (_, '|' | '.' | '@')) {
                     match c1_char {
                         ' ' => (),
                         _ => return Err(make_error(CompilationError::TranspOnChar, c2.mark)),
                     }
                 }
                 if c2_char == '&' {
-                    frame_buffer.push_back(build_token("grid_cell_empty", &mark));
+                    frame_buffer.push_back(build_token("cell_hole", &mark));
                     video_commands.push_back(build_token("layer", &mark));
                     if index != 0 {
                         video_commands.push_back(build_token("for", &mark));
@@ -623,41 +623,47 @@ pub fn build_tokens_from_art(
                     continue;
                 }
                 if c2_char == '.' {
-                    frame_buffer.push_back(build_token("grid_cell_empty", &mark));
+                    frame_buffer.push_back(build_token("cell_hole", &mark));
+                    continue;
+                }
+                if c2_char == '@' {
+                    frame_buffer.push_back(build_token("cell_drill", &mark));
                     continue;
                 }
                 if c2_char == '#' {
-                    frame_buffer.push_back(build_token("grid_cell_empty", &mark));
+                    frame_buffer.push_back(build_token("cell_hole", &mark));
                     frame_commands.push_back(build_token("layer_frames", &mark));
                     build_shift_by(x as i32, y as i32, &mut frame_commands, &mark);
                     frame_commands.push_back(build_token(char_to_str(c1_char), &c1.mark));
                     continue;
                 }
                 if c2_char == '?' {
-                    frame_buffer.push_back(build_token("grid_cell_filter", &mark));
                     frame_buffer.push_back(build_token(char_to_str(c1_char), &c1.mark));
                     continue;
                 }
                 if c2_char == '<' {
-                    frame_buffer.push_back(build_token("grid_cell_filter", &mark));
-                    frame_buffer.push_back(build_token("recolor_character", &mark));
-                    frame_buffer.push_back(build_token(char_to_str(c1_char), &c1.mark));
+                    frame_buffer.push_back(build_token("cell_recolor", &mark));
+                    let color = parse_color_char(c1_char);
+                    match color {
+                        Ok(x) => frame_buffer.push_back(build_token(x, &mark)),
+                        Err(x) => {
+                            frame_buffer.push_back(build_token(char_to_str(x), &c1.mark));
+                        }
+                    };
+                    //frame_buffer.push_back(build_token(char_to_str(c1_char), &c1.mark));
                     continue;
                 }
-                frame_buffer.push_back(build_token("grid_cell_full", &mark));
                 match (c1_char, c2_char) {
                     (_, ' ') => return Err(make_error(CompilationError::InvalidColor, c2.mark)),
                     (_, '|') => {
                         frame_buffer.push_back(build_token("cell_space", &c1.mark));
                     }
-                    (c1_char, '$') => {
-                        frame_buffer.push_back(build_token(char_to_str(c1_char), &c1.mark));
-                    }
+                    // (c1_char, '$') => {
+                    //     frame_buffer.push_back(build_token("cell_full", &mark));
+                    //     frame_buffer.push_back(build_token(char_to_str(c1_char), &c1.mark));
+                    // }
                     (c1_char, c2_char) => {
-                        frame_buffer.push_back(Marked::<Token> {
-                            mark: mark.clone(),
-                            value: Token::Word("cell"),
-                        });
+                        frame_buffer.push_back(build_token("cell_full", &mark));
                         let character = match c1_char {
                             '!' => "exclamation_mark",
                             'P' => "capital_p",
@@ -763,19 +769,7 @@ pub fn build_tokens_from_art(
                             _ => panic!("bad char"),
                         };
                         frame_buffer.push_back(build_token(character, &c1.mark));
-                        let color = match c2_char {
-                            '0' => Ok("black"),
-                            '1' => Ok("red"),
-                            '2' => Ok("green"),
-                            '3' => Ok("yellow"),
-                            '4' => Ok("blue"),
-                            '5' => Ok("magenta"),
-                            '6' => Ok("cyan"),
-                            '7' => Ok("white"),
-                            // '8' => Ok("orange"),
-                            // '9' => Ok("purple"),
-                            x => Err(x),
-                        };
+                        let color = parse_color_char(c2_char);
                         match color {
                             Ok(x) => frame_buffer.push_back(build_token(x, &mark)),
                             Err(x) => {
@@ -797,6 +791,22 @@ pub fn build_tokens_from_art(
         output = video_commands;
     }
     Ok(output)
+}
+
+fn parse_color_char(c: char) -> std::result::Result<&'static str, char> {
+    match c {
+        '0' => Ok("black"),
+        '1' => Ok("red"),
+        '2' => Ok("green"),
+        '3' => Ok("yellow"),
+        '4' => Ok("blue"),
+        '5' => Ok("magenta"),
+        '6' => Ok("cyan"),
+        '7' => Ok("white"),
+        // '8' => Ok("orange"),
+        // '9' => Ok("purple"),
+        _   => Err(c),
+    }
 }
 
 pub fn indentation_length(input: &str) -> u8 {

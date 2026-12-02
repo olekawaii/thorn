@@ -3,9 +3,9 @@ include bool ordering nat int
 type whole contains 
     pred nat
 
---  decrement a nat. since decrementing one is 
---  zero, it returns a whole number, which has 
---  a zero variant.
+let nat_to_whole the fn nat whole lambda x pred succ x
+
+let whole the fn nat whole nat_to_whole   -- just an alias
 
 let increment_whole the fn whole nat lambda pred x x
 
@@ -15,8 +15,6 @@ let decrement_whole the fn whole int lambda x match x
     case pred one             neg one
 
 let whole_zero the whole pred one
-
-let nat_to_whole the fn nat whole lambda x pred succ x
 
 let whole_to_int the fn whole int lambda x match x
     case pred one             zero

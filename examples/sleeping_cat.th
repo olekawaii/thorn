@@ -1,6 +1,6 @@
 include video
 
-let sleeping_cat the list frame take nat_to_whole xvi layer
+let sleeping_cat the list frame take whole xvi layer
     entirely shift_by pos xxi pos ii layer
         cycle slow ii append frame_new entirely
             shift_by pos iv pos iv

@@ -1,9 +1,5 @@
 include color
 
-type cell contains
-    cell_space
-    cell visible_character color
-
 --  Visible ASCII characters. Names taken from
 --  the Rust standard library
 
@@ -125,21 +121,3 @@ let flip_over_y_visible the
         case small_p                 small_q
         case small_q                 small_p
         case _                       c
-
-let flip_over_y_char the 
-    fn cell cell 
-    map_over_char flip_over_y_visible
-
-let map_over_char the 
-    fn 
-        fn visible_character visible_character 
-        fn cell cell
-    lambda f lambda x match x 
-        case cell_space              cell_space
-        case cell c color            cell f c color
-
-let recolor_character the 
-    fn color fn cell cell 
-    lambda color lambda character match character
-        case cell_space              cell_space
-        case cell a _                cell a color

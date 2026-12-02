@@ -147,9 +147,11 @@ type Horizontal = ([Character], [Character])
 type Video = [Frame]
 
 parseGridCell :: [String] -> (Character, [String])
-parseGridCell ("grid_cell_empty": xs) = (Space, xs)
-parseGridCell ("grid_cell_filter": "<lambda>" : xs) = (Space, xs)
-parseGridCell ("grid_cell_full": xs) = parseChar xs
+parseGridCell ("cell_space"   : xs          ) = (Space, xs)
+parseGridCell ("cell_hole"    : xs          ) = (Space, xs)
+parseGridCell ("cell_recolor" : _color : xs ) = (Space, xs)
+parseGridCell ("cell_drill"   : xs          ) = (Space, xs)
+parseGridCell ("cell_full"    : xs          ) = parseChar xs
 
 parseRow :: [String] -> ([Character], [String])
 parseRow ("nil" : xs) = ([], xs)
@@ -193,8 +195,7 @@ convertNewFrame (a, b) =
       zip [0..] b)
 
 parseChar :: [String] -> (Character, [String])
-parseChar ("cell_space": xs) = (Space, xs)
-parseChar ("cell": char : color : xs) =
+parseChar (char : color : xs) =
   let
     c = case char of
        "space_char"              -> ' '
