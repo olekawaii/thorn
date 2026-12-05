@@ -1163,7 +1163,11 @@ fn figure_out_type<'a>(
                 }
                 let (token, mark, leftover) = bt.next_token_in_line().unwrap(); // safe
                 let got_t = match token {
-                    Token::Keyword(Keyword::The) => parse_type(leftover, generics)?.0,
+                    Token::Keyword(Keyword::The) => {
+                        let (tp, _) = parse_the(bt, generics)?;
+                        //parse_type(leftover, generics)?.0,
+                        tp
+                    }
                     Token::Word(w) => {
                         match figure_out_type(
                             None,

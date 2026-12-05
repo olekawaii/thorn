@@ -1,5 +1,3 @@
-include color
-
 --  Visible ASCII characters. Names taken from
 --  the Rust standard library
 
@@ -99,8 +97,8 @@ type visible_character contains
     right_curly_brace
     tilde
 
-let flip_over_y_visible the 
-    fn visible_character visible_character 
+let flip_over_y_visible the
+    fn visible_character visible_character
     lambda c match c
         case apostrophe              grave_accent
         case grave_accent            apostrophe

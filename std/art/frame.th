@@ -1,7 +1,7 @@
-include prelude char video
+include list char color
 
---  A frame is just a 2d grid of cells. The first row is the row
---  at the bottom.
+--  A frame is just a 2D grid of cells. The first row is the row
+--  at the bottom. It shouldn't go over 80x24 cells in size.
 
 type frame contains
     frame list list cell
@@ -19,50 +19,68 @@ let frame_new the frame frame nil
 --  using art blocks. They are effectively cell_spaces that
 --  can be removed. You should use clear_frame_effects to remove
 --  drills and recolors.
+--
+--  See debug_frame from art/debug.th for how these map to art
+--  block syntax.
 
 type cell contains
-    cell_full visible_character color     -- char
-    cell_space                            -- space character
-    cell_hole                             -- transparent
-    cell_drill                            -- makes all cells beneath holes
-    cell_recolor color                    -- recolor all cells beneath
+    cell_full visible_character color   -- cell with an ascii char
+    cell_space                          -- space character
+    cell_hole                           -- hole (transparent)
+    cell_drill                          -- makes cells beneath holes
+    cell_recolor color                  -- recolor cells beneath
 
 let layer_cells the
     fn cell fn cell cell
-    lambda t lambda b match tuple t b
-        case tuple cell_hole       x                    x
-        case tuple x               cell_hole            x
-        case tuple cell_recolor _  cell_space           cell_space
-        case tuple cell_recolor c  cell_recolor _       cell_recolor c
-        case tuple cell_recolor c  cell_full v _        cell_full v c
-        case tuple cell_recolor _  cell_drill           cell_drill       -- nice
-        case
-            either
-                tuple cell_space      _
-                tuple cell_full _ _   _
-                tuple cell_drill      _
-            t
+    lambda x match x
+        case cell_hole                  identity
+        case cell_space                 const x
+        case cell_full _ _              const x
+        case cell_drill                 const x
+        case cell_recolor c             dye_cell c
+
+--  Remove any drills or recolor cells from a frame.
 
 let clear_cell_effects the fn cell cell lambda x match x
-    case either cell_drill cell_recolor _       cell_hole
-    case _                                      x
+    case either cell_drill cell_recolor _    cell_hole
+    case _                                   x
+
+let clear_frame_effects the
+    fn frame frame
+    map_frame clear_cell_effects
 
 let map_over_char the
-    fn
-        fn visible_character visible_character
-        fn cell cell
+    fn fn visible_character visible_character fn cell cell
     lambda f lambda x match x
-        case cell_full c color            cell_full f c color
-        case _                            x
+        case cell_full c color          cell_full f c color
+        case _                          x
 
-let recolor_cell the
+--  If the cell is a cell_full or cell_recolor, change its
+--  color to the given color.
+
+let dye_cell the
     fn color fn cell cell
     lambda c lambda x match x
-        case cell_full a _                cell_full a c
-        case cell_recolor _               cell_recolor c
-        case _                            x
+        case cell_full a _              cell_full a c
+        case cell_recolor _             cell_recolor c
+        case _                          x
+
+--  Recolor all the cells in a frame to the given color
+
+let dye_frame the
+    fn color fn frame frame
+    lambda c map_frame dye_cell c
+
 
 let by the fn nat fn fn frame frame fn frame frame repeat
+
+--  make the frame's grid 80 by 24 cells
+
+let normalize_frame_size the
+    fn frame frame
+    lambda frame f make_frame_a_rectangle
+        whole lxxx
+        frame take whole xxiv cat f cycle lift_list nil
 
 --  shift_by x y shifts the frame by the x and y values
 
@@ -88,68 +106,63 @@ type direction contains
 
 let shift the
     fn direction fn frame frame
-    lambda d lambda frame f frame match d
-        case north   cons nil f
-        case south   drop nat_to_whole one f
+    lambda d map_frame_constructor match d
+        case north   cons nil
+        case south   drop whole one
         case east    map_list
             cons cell_hole
-            f
         case west    map_list
-            drop nat_to_whole one
-            f
-
-let shift_up the fn frame frame lambda frame f frame cons nil f
-
-let shift_right the fn frame frame lambda frame f frame map_list
-    cons cell_hole
-    f
+            drop whole one
 
 --  layer_frames a b layers a on top of b
 
 let layer_frames the
     fn frame fn frame frame
-    lambda frame t lambda frame b frame zip_with_leftover
+    lambda frame t map_frame_constructor zip_with_leftover
         zip_with_leftover layer_cells
         t
-        b
-
-let max_whole the fn whole fn whole whole
-    lambda x lambda y from_some
-        int_to_whole max whole_to_int x whole_to_int y
 
 --  flip_over_y s f takes the first s columns of the frame f and
 --  reverses their order and flips characters
 
 let flip_over_y the
     fn whole fn frame frame
-    lambda n lambda f match
-        make_frame_a_rectangle n map_frame map_over_char flip_over_y_visible f
-        case frame f    frame map_list reverse f
-
---  Recolor all the cells in a frame to the given color
-
-let dye the
-    fn color fn frame frame
-    lambda c map_frame recolor_cell c
+    lambda n lambda f map_frame_constructor
+        map_list reverse
+        make_frame_a_rectangle n map_frame
+            map_over_char flip_over_y_visible
+            f
 
 --  Map a function over every cell in a frame
 
 let map_frame the fn fn cell cell fn frame frame
-    lambda f lambda frame x frame map_list
+    lambda f map_frame_constructor map_list
         map_list f
-        x
 
 --  ------------------------------------------------------------
 --  The following are helper functions you probably don't need
 --  ------------------------------------------------------------
 
+--  Apply a function to the grid of cells, ignoring the frame
+--  constructor.
+
+let map_frame_constructor the
+    fn fn list list cell list list cell fn frame frame
+    lambda f lambda frame x     frame f x
+
+--  Extends/shrinks each row to the given number of columns.
+
 let make_frame_a_rectangle the
     fn whole fn frame frame
-    lambda n lambda frame f frame
-        map_list
-            lambda x zip_with_leftover
-                layer_cells
-                take n x
-                replicate n cell_hole
-            f
+    lambda n map_frame_constructor map_list
+        lambda x zip_with_leftover
+            layer_cells
+            take n x
+            replicate n cell_hole
+
+-- TODO move to whole.th
+
+let max_whole the fn whole fn whole whole
+    lambda x lambda y from_some
+        int_to_whole max whole_to_int x whole_to_int y
 

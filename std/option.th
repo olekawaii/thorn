@@ -9,8 +9,8 @@ forall a type option contains
 --  Attempt to unwrap an optional value. If it's
 --  none, return the given default value instead.
 
-forall a let unwrap_or_default the 
-    fn option a fn a a 
+forall a let unwrap_or_default the
+    fn option a fn a a
     lambda x lambda default match x
         case some a        a
         case none          default
@@ -24,8 +24,8 @@ forall a let from_some the fn option a a lambda some x  x
 
 --  functor
 
-forall a b let map_option the 
-    fn fn a b fn option a option b 
+forall a b let map_option the
+    fn fn a b fn option a option b
     lambda f lambda x match x
         case none          none
         case some x        some f x
@@ -34,25 +34,25 @@ forall a b let map_option the
 
 forall a let lift_option the fn a option a some
 
-forall a b let apply_option the 
-    fn option fn a b fn option a option b 
-    lambda f lambda x bind_option f 
-        flip 
-            map_option 
+forall a b let apply_option the
+    fn option fn a b fn option a option b
+    lambda f lambda x bind_option f
+        flip
+            map_option
             x
 
 --  monad
 
-forall a b let bind_option the 
-    fn option a fn fn a option b option b 
+forall a b let bind_option the
+    fn option a fn fn a option b option b
     lambda x lambda f match x
         case none          none
         case some x        f x
 
 --  Convert an option to a list
 
-forall a let fold_option the 
-    fn option a list a 
+forall a let fold_option the
+    fn option a list a
     lambda x match x
         case none          nil
         case some x        cons x nil

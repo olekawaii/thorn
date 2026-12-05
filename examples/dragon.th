@@ -15,7 +15,8 @@ let dragon the fn palette list frame lambda p take whole xii layer
     layer
         cycle entirely by xxiii shift east dragon_tail p
         cycle entirely shift_by pos xx pos vii loop center_head p
-    cycle match entirely shift_by pos i pos iii right_half p
+    cycle match
+        entirely shift_by pos i pos iii right_half p
         case r layer
             entirely shift_by pos xxv zero r
             for vi rotate entirely flip_over_y whole xxvii r

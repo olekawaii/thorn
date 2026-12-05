@@ -27,8 +27,5 @@ let main the list frame dragon palette_default
 --      type valid_video_type contains
 --          frame
 --          (list frame)
---          video
 --          with_graphics   valid_video_type
-
-let make_monochrome the fn list frame list frame entirely dye white
 

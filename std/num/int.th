@@ -5,9 +5,9 @@ type int contains
     pos nat
     zero
 
-let compare_int the 
+let compare_int the
     fn int fn int ordering
-    lambda x lambda y match tuple x y 
+    lambda x lambda y match tuple x y
         case tuple pos a pos b     compare_nat a b
         case tuple neg a neg b     match compare_nat a b
             case lt                    gt
@@ -19,36 +19,36 @@ let compare_int the
         case tuple _     pos _     lt
         case tuple _     neg _     gt
 
-let max the 
+let max the
     fn int fn int int
     lambda x lambda y match compare_int x y
         case gt     x
         case _      y
 
-let min the 
+let min the
     fn int fn int int
     lambda x lambda y match compare_int x y
         case lt     x
         case _      y
 
-let eq_int the 
-    fn int fn int bool 
+let eq_int the
+    fn int fn int bool
     lambda x lambda y eq_ordering eq compare_int x y
 
-let max_int the 
+let max_int the
     fn int fn int int
     lambda x lambda y match compare_int x y
         case lt                    y
         case _                     x
 
-let min_int the 
+let min_int the
     fn int fn int int
     lambda x lambda y match compare_int x y
         case gt                    y
         case _                     x
 
-let sum_int the 
-    fn int fn int int 
+let sum_int the
+    fn int fn int int
     lambda x lambda y match tuple x y
         case tuple pos _ neg _     sum_int decrement x increment y
         case tuple neg a neg b     neg sum_nat a b
@@ -58,30 +58,30 @@ let sum_int the
 
 let increment the fn int int lambda x match x
     case pos a                 pos succ a
-    case neg one               zero 
+    case neg one               zero
     case neg succ a            neg a
     case zero                  pos one
 
-let decrement the fn int int 
-    compose 
-        negate 
-        compose 
-            increment 
+let decrement the fn int int
+    compose
+        negate
+        compose
+            increment
             negate
 
 let negate the fn int int product_int neg one
 
-let product_int the 
-    fn int fn int int 
+let product_int the
+    fn int fn int int
     lambda x lambda y match tuple x y
-        case 
-            either 
-                tuple pos a pos b 
+        case
+            either
+                tuple pos a pos b
                 tuple neg a neg b
             pos product_nat a b
-        case 
-            either 
-                tuple pos a neg b     
+        case
+            either
+                tuple pos a neg b
                 tuple neg a pos b
             neg product_nat a b
         case _                      zero
@@ -89,3 +89,4 @@ let product_int the
 let absolute_value the fn int whole lambda x match x
     case either pos x neg x        nat_to_whole x
     case zero                      whole_zero
+

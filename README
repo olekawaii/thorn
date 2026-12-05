@@ -1,5 +1,9 @@
-    Read this file the way it was intended:
+Read this file the way it was intended:
     https://codeberg.org/olekawaii/thorn/raw/branch/main/README
+
+My ascii art gallery (defined in examples/).
+    monochrome  https://olekawaii.codeberg.page/gallery_mono.html
+    with color  https://olekawaii.codeberg.page/gallery.html
 
 ==========================   INTRODUCTION   ============================
          ,.       ,.
@@ -321,10 +325,10 @@ custom palette type.
 
 =====================   COMPOSING ANIMATIONS   =========================
 
-In the obove example, I defined dragon_roar and dragon_tail, as well
-as the center_head in the introduction. As suspected, these are parts
-of one larger animation. A major benefit of splitting them up by parts
-is to reduce the ammount of repetitive art that has to be drawn. For
+In the obove example, I defined dragon_roar and dragon_tail, as well as
+the center_head in the introduction. As suspected, these are parts of
+one larger animation. A major benefit of splitting them up by parts is
+reducing the ammount of repetitive art that has to be drawn. For
 instance, the dragon in total has 12 frames of animation, but the tail
 only ever has 2. It would be a waste of space and time to have to draw
 the tail swinging for 12 frames.
@@ -512,7 +516,7 @@ and their outputs are intended to be inputs for other programs
 
     $ echo the list frame chess_set | thorn --eval - | th2sh | sh
                                       _:_
-              n,_      o    o  o  c  __!__     o      n,_
+              n,_      o    o  o  c  __|__     o      n,_
     __ _ __  /.  \    / \    \v|v/   \_ _/    / \    /.  \  __ _ __
     [ U U ] (_/)  \  (  /)   <...>   <...>   (  /)  (_/)  \ [ U U ]
      |  -|    /  _/  <...>    )_(     )_(    <...>    /  _/  |  -|

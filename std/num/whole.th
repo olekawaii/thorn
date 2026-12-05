@@ -1,46 +1,78 @@
 include bool ordering nat int
 
-type whole contains 
+--  A nat represents the numbers { 1, 2, ... }. The purpose of
+--  whole is to add 0 to this set, defined as the predecessor
+--  to one.
+
+type whole contains
     pred nat
 
-let nat_to_whole the fn nat whole lambda x pred succ x
+let whole the fn nat whole lambda x pred succ x
 
-let whole the fn nat whole nat_to_whole   -- just an alias
-
-let increment_whole the fn whole nat lambda pred x x
-
-let decrement_whole the fn whole int lambda x match x 
-    case pred succ succ x     pos x
-    case pred succ one        zero
-    case pred one             neg one
+let nat_to_whole the fn nat whole nat_to_whole   -- just an alias
 
 let whole_zero the whole pred one
 
+let increment_whole the fn whole nat lambda pred x x
+
+let decrement_whole the fn whole int lambda x match x
+    case pred succ succ x       pos x
+    case pred succ one          zero
+    case pred one               neg one
+
 let whole_to_int the fn whole int lambda x match x
-    case pred one             zero
-    case pred succ a          pos a
+    case pred one               zero
+    case pred succ a            pos a
 
 let int_to_whole the fn int option whole lambda x match x
-    case neg _                none
-    case pos a                some nat_to_whole a
-    case zero                 some whole_zero
+    case neg _                  none
+    case pos a                  some whole a
+    case zero                   some whole_zero
 
-let subtract_exactly the fn whole fn whole option whole 
-    lambda x lambda y int_to_whole sum_int 
-        whole_to_int x 
+let subtract_exactly the fn whole fn whole option whole
+    lambda x lambda y int_to_whole sum_int
+        whole_to_int x
         product_int neg one whole_to_int y
 
-let divide_exactly the fn whole fn whole option whole 
-    lambda x match x 
-        case pred one         const 
-            some whole_zero
-        case _                lambda y match subtract_exactly x y
-            case none             none
-            case some a           map_option
-                the fn whole whole lambda x nat_to_whole increment_whole x
+let divide_exactly the fn whole fn whole option whole
+    lambda x lambda y match x
+        case pred one           some whole_zero
+        case _                  match subtract_exactly x y
+            case none               none
+            case some a             map_option
+                the fn whole whole lambda x whole increment_whole x
                 divide_exactly a y
 
-let divisible the fn whole fn whole bool 
+let divisible the fn whole fn whole bool
     lambda x lambda y match divide_exactly x y
-        case some _           true
-        case none             false
+        case some _             true
+        case none               false
+
+--  Apply a functions that works on ints to a whole. The output
+--  must never be negative.
+
+let treat_float_as_int_unary the
+    fn fn int int fn whole whole
+    lambda f lambda x match int_to_whole f whole_to_int x
+        case none               undefined       -- int was negative
+        case some x             x
+
+let treat_float_as_int_binary the
+    fn fn int fn int int fn whole fn whole whole
+    lambda f lambda x lambda y match
+        int_to_whole f whole_to_int x whole_to_int y
+        case none               undefined       -- int was negative
+        case some x             x
+
+let sum_whole the fn whole fn whole whole treat_float_as_int_binary sum_int
+
+let product_whole the
+    fn whole fn whole whole
+    treat_float_as_int_binary product_int
+
+let power_whole the
+    fn whole fn whole whole
+    lambda p lambda v match tuple p v
+        case tuple pred one      _             whole one
+        case tuple _             pred one      whole_zero
+        case tuple pred succ p   pred succ v   whole power_nat p v

@@ -1,43 +1,43 @@
-include list 
+include list
 
 forall a type tree contains
     empty
-    node 
+    node
         a          -- value
         tree a     -- left  subtree
         tree a     -- right subtree
 
-forall a b let map_tree the 
-    fn fn a b fn tree a tree b 
+forall a b let map_tree the
+    fn fn a b fn tree a tree b
     lambda f lambda t match t
         case empty                      empty
-        case node root left right       node 
-            f root 
-            map_tree f left 
+        case node root left right       node
+            f root
+            map_tree f left
             map_tree f right
 
 --  Fold a tree into a list
 
-forall a let fold_tree the fn tree a list a 
-    lambda x match x 
+forall a let fold_tree the fn tree a list a
+    lambda x match x
         case empty                      nil
         case node root left right       cat
             fold_tree left
             cons root fold_tree right
 
---  Attach the first tree to the leftmost branch 
+--  Attach the first tree to the leftmost branch
 --  of the second tree
 
-forall a let attach_to_leftmost the 
+forall a let attach_to_leftmost the
     fn tree a fn tree a tree a
     lambda new lambda old match new
         case empty                      old
-        case _                          _attach_to_leftmost_helper new old 
+        case _                          _attach_to_leftmost_helper new old
 
-forall a let _attach_to_leftmost_helper the 
+forall a let _attach_to_leftmost_helper the
     fn tree a fn tree a tree a
     lambda new lambda old match old
-        case empty                      new 
+        case empty                      new
         case node root left right       node
             root
             attach_to_leftmost new left

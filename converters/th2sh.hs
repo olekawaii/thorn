@@ -83,7 +83,7 @@ formatShell t wd ht message renderedFrames = case renderedFrames of
     init2 = comment
 
 pipeline :: [[[Character]]] -> [Either String Int]
-pipeline input = case reduce2 input of
+pipeline input = case input of
   [x] -> 
       pure 
     . Left 

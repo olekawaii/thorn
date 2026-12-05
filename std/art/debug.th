@@ -1,25 +1,11 @@
 include video
 
---  Frames should be shifted as far southwest as
---  possible. This makes it easier to move them 
---  around. Use debug_location to make sure they
---  lign up.
---
---  I will add a frame counter and more in the
---  future
+--  Debug the invisible effects of frames. It shows colors,
+--  holes, spaces, drills and recolors in the same syntax
+--  they were defined in the art.
 
-let debug_location the 
-    fn frame frame
-    lambda f layer_frames f first_frame bottom_left_corner
-
-let bottom_left_corner art viii iv
-|       1.......
-|       1.......
-|       1.......
-+-------11111111
-
-let debug_chars the fn frame frame lambda f map_frame 
-    lambda c cell_full
+let debug_frame the fn frame frame compose
+    map_frame lambda c cell_full
         match c
             case cell_drill           commercial_at
             case cell_hole            full_stop
@@ -35,4 +21,4 @@ let debug_chars the fn frame frame lambda f map_frame
                 case cyan                 digit_six
                 case white                digit_seven
         white
-    make_frame_a_rectangle nat_to_whole lxxx f
+    normalize_frame_size

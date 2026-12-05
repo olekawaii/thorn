@@ -1,11 +1,10 @@
 include nat
 
---  RGB colors found in terminals. note that
---  black is not black but bright black (gray).
---  the colors don't have bright/dark variants
---  because many themes don't support them, and
---  when they are supported, they're very
---  inconsistent
+--  RGB colors found in terminals. note that black is not black
+--  but bright black (gray). The colors don't have bright/dark
+--  variants because many themes don't support them, and when
+--  they are supported, they're very inconsistent (not to
+--  mention how ugly they are).
 
 type color contains
     black
@@ -18,20 +17,19 @@ type color contains
     white
 
 --               red
---             ________ 
---            /\      /\   
+--             ________
+--            /\      /\
 --   yellow  /  \____/  \  magenta
---          /   /    \   \ 
+--          /   /    \   \
 --         /___/      \___\
 --         \   \      /   /
---          \   \____/   /  
+--          \   \____/   /
 --    green  \  /    \  /  blue
 --            \/______\/
---          
---               cyan 
 --
---  next_color is the next clock-wise color in
---  this color wheel
+--               cyan
+--
+--  next_color is the next clockwise color in this color wheel
 
 let next_color the fn color color lambda x match x
     case red                    magenta
@@ -42,9 +40,8 @@ let next_color the fn color color lambda x match x
     case yellow                 red
     case either black white     x
 
---  get the color on the opposite side of the 
---  rgb color wheel. black and white are 
---  uneffected
+--  get the color on the opposite side of the rgb color wheel.
+--  black and white are uneffected
 
-let complementary the fn color color repeat iii 
-    next_color
+let complementary the fn color color repeat iii next_color
+
