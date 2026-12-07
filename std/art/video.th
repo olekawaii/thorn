@@ -37,15 +37,6 @@ let loop the
     fn list frame list frame
     lambda v cat v drop whole one reverse drop whole one v
 
---  duplicate the last frame
-
-let extend the
-    fn list frame list frame
-    lambda x match x
-        case cons x nil         cons x lift_list x
-        case cons x xs          cons x extend xs
-        case nil                nil
-
 --  slow n multiplies every frame n times
 
 let slow the
@@ -88,3 +79,21 @@ let first_frame the
 --  Makes the frame black and white
 
 let monochrome the fn frame frame dye_frame white
+
+-- duplicate the frame at a particular index (1-based)
+
+let extend_at the
+    fn nat fn list frame list frame
+    lambda i lambda v match tuple i v
+        case tuple _      nil           nil
+        case tuple succ a cons x xs     cons x extend_at a xs
+        case tuple one    cons x xs     cons x cons x xs
+
+--  duplicate the last frame
+
+let extend_end the
+    fn list frame list frame
+    lambda x match x
+        case cons x nil         cons x lift_list x
+        case cons x xs          cons x extend_end xs
+        case nil                nil
