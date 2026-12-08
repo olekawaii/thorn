@@ -7,10 +7,6 @@
 
 include video debug
 
-type palette contains palette color color color         -- skin, eye, wing
-
-let palette_default the palette palette cyan yellow green
-
 let dragon the fn palette list frame lambda p take whole xii layer
     layer
         cycle entirely by xxiii shift east dragon_tail p
@@ -21,6 +17,10 @@ let dragon the fn palette list frame lambda p take whole xii layer
             entirely shift_by pos xxv zero r
             for vi rotate entirely flip_over_y whole xxvii r
 
+type palette contains palette color color color         -- skin, eye, wing
+
+let palette_default the palette palette cyan yellow green
+
 let center_head the fn palette list frame lambda palette s e _ art xii ix
    )  (     ...7..7.....    )  (    ....7..7....     )  (   .....7..7...
   ((__))    ..77ss77....   ((__))   ...77ss77...    ((__))  ....77ss77..
@@ -29,8 +29,8 @@ let center_head the fn palette list frame lambda palette s e _ art xii ix
   \ __. \   ..s|sss|s...   ) __ (   ...s|ss|s...   / .__ /  ...s|sss|s..
    )     \  ...s|||||s..  /      \  ..s||||||s..  /     (   ..s|||||s...
   /       \ ..s|||||||s. /        \ .s||||||||s. /       \  .s|||||||s..
- '         ).s|||||||||s(          )s||||||||||s(         ` s|||||||||s.
-          ' ..||||||||s.            .||||||||||. `          .s||||||||..
+ (         ).s|||||||||s(          )s||||||||||s(         ) s|||||||||s.
+         -" ..|||||||ss. `        " .s||||||||s. `-         .ss|||||||..
 
 let roar the fn palette list frame lambda palette s e _ art xiii vii
 .            7.............            7.............            7............
@@ -64,30 +64,30 @@ _     3.....__    33....___   333...___,  3333..___)  1333.. __)  .113..
 let right_half the fn palette list frame lambda bind p palette s _ _ layer
     layer
         entirely shift_by pos vi pos vi layer
-            cycle cat
-                loop entirely by ii shift north extend blow p
-                loop roar p
             cycle for iii rotate_right entirely shift_by pos xiv pos ii fire
+            cycle cat
+                loop entirely by ii shift north extend_end blow p
+                loop roar p
         cycle slow ii entirely shift_by pos iv zero art v ii
             ) /  s|s..\ (  s|s..
             [_nm ssss. [_nm.ssss
     layer
-        cycle entirely shift_by pos xi pos ii append frame_new dragon_wing p
-        cycle entirely shift north for ii rotate for ii extend art x vii
+        cycle extend_at ii entirely shift_by pos xi pos ii dragon_wing p
+        cycle for ii rotate for ii extend_end entirely shift north art x vii
                  /  / .....s||s.     /  / .....s||s.
             _..-   /  ssss|||s.._..-   (  ssss|||s..
-                  (   ||||||s...        \ ||||||||s.
-                   \  |||||||s..         )|||||||||s
-                    ) ||||||||s.        / ||||||||s.
+                   \  |||||||s..        \ ||||||||s.
+                    \ ||||||||s.         )|||||||||s
+                    / ||||||||s.        / ||||||||s.
                    /  |||||||s..       /  |||||||s..
             _.-'      ssss......_.-'      ssss......
 
 let dragon_wing the fn palette list frame lambda palette _ _ w art viii v
- /\     .ww.....  _     ..w.....        ........        ........        ........
-/.|\    wwww.... /|\    .www....  /T\   ..www... /T\    .www....        ........
-  ' \   ||w.w.../.|_\   wwwww..._/ | \  ww|w|w../ | \   w|w|w...        ........
-     `  .....w..  '  \  ..w..w..  ^|- \ ||www|w. ^|- \  |www|w.._       w.......
-        ........        ........       `.......w      ` ......w.__ _    ww.w....
+  _     ..w.....        ........        ........        ........        ........
+ /|\    .www....  /T\   ..www... /T\    .www....        ........ /.     .ww.....
+/.|_\   wwwww..._/ | \  ww|w|w../ | \   w|w|w...        ......../.|     www.....
+  '  \  ..w..w..  ^|- \ ||www|w. ^|- \  |www|w..        ........  '     ||w.....
+        ........       `.......w      ` ......w.__ _    ww.w...._       w.......
 
 let dragon_tail the fn palette list frame lambda palette s _ _ art vi iv
  \   ).s|||s(   / s|||s.

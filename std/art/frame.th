@@ -139,6 +139,10 @@ let map_frame the fn fn cell cell fn frame frame
     lambda f map_frame_constructor map_list
         map_list f
 
+--  Makes the frame black and white
+
+let monochrome the fn frame frame dye_frame white
+
 --  ------------------------------------------------------------
 --  The following are helper functions you probably don't need
 --  ------------------------------------------------------------

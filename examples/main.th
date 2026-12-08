@@ -1,7 +1,6 @@
 include
     graphical_options
     dragon
-    chess
     sleeping_cat
     squish
     drawings
@@ -19,10 +18,10 @@ let main the list frame dragon palette_default
 --              fps v                           -- fps
 --          dragon palette_default              -- video
 
---  A note about main's return type; main's type can be
---  whatever you want, but if you want it to be
---  interpretable by th2sh/th2gif it must be a type
---  they know. Here's a type representing the known types
+--  A note about main's return type; main's type can be whatever
+--  you want, but if you want it to be interpretable by 
+--  th2sh/th2gif it must be a type they know. Here's a type 
+--  representing the known types
 --
 --      type valid_video_type contains
 --          frame

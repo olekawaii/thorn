@@ -194,115 +194,115 @@ convertNewFrame (a, b) =
       (\(y, (left, right)) -> map (\(a, b) -> ((a, y), b)) (zip [0, -1 ..] left <> zip [1..] right)) $
       zip [0..] b)
 
+parseVisibleCharacter :: [String] -> (Char, [String])
+parseVisibleCharacter xs = case xs of
+   ("space_char"            : xs')  -> (' ', xs')
+   ("exclamation_mark"      : xs')  -> ('!', xs')
+   ("quotation_mark"        : xs')  -> ('"', xs')
+   ("number_sign"           : xs')  -> ('#', xs')
+   ("dollar_sign"           : xs')  -> ('$', xs')
+   ("percent_sign"          : xs')  -> ('%', xs')
+   ("ampersand"             : xs')  -> ('&', xs')
+   ("apostrophe"            : xs')  -> ('\'', xs')
+   ("left_paranthesis"      : xs')  -> ('(', xs')
+   ("right_paranthesis"     : xs')  -> (')', xs')
+   ("asterisk"              : xs')  -> ('*', xs')
+   ("plus_sign"             : xs')  -> ('+', xs')
+   ("comma"                 : xs')  -> (',', xs')
+   ("hyphen_minus"          : xs')  -> ('-', xs')
+   ("full_stop"             : xs')  -> ('.', xs')
+   ("solidus"               : xs')  -> ('/', xs')
+   ("digit_zero"            : xs')  -> ('0', xs')
+   ("digit_one"             : xs')  -> ('1', xs')
+   ("digit_two"             : xs')  -> ('2', xs')
+   ("digit_three"           : xs')  -> ('3', xs')
+   ("digit_four"            : xs')  -> ('4', xs')
+   ("digit_five"            : xs')  -> ('5', xs')
+   ("digit_six"             : xs')  -> ('6', xs')
+   ("digit_seven"           : xs')  -> ('7', xs')
+   ("digit_eight"           : xs')  -> ('8', xs')
+   ("digit_nine"            : xs')  -> ('9', xs')
+   ("colon"                 : xs')  -> (':', xs')
+   ("semicolon"             : xs')  -> (';', xs')
+   ("less_than_sign"        : xs')  -> ('<', xs')
+   ("equals_sign"           : xs')  -> ('=', xs')
+   ("greater_than_sign"     : xs')  -> ('>', xs')
+   ("question_mark"         : xs')  -> ('?', xs')
+   ("commercial_at"         : xs')  -> ('@', xs')
+   ("capital" : "alpha_a"   : xs')  -> ('A', xs')
+   ("capital" : "alpha_b"   : xs')  -> ('B', xs')
+   ("capital" : "alpha_c"   : xs')  -> ('C', xs')
+   ("capital" : "alpha_d"   : xs')  -> ('D', xs')
+   ("capital" : "alpha_e"   : xs')  -> ('E', xs')
+   ("capital" : "alpha_f"   : xs')  -> ('F', xs')
+   ("capital" : "alpha_g"   : xs')  -> ('G', xs')
+   ("capital" : "alpha_h"   : xs')  -> ('H', xs')
+   ("capital" : "alpha_i"   : xs')  -> ('I', xs')
+   ("capital" : "alpha_j"   : xs')  -> ('J', xs')
+   ("capital" : "alpha_k"   : xs')  -> ('K', xs')
+   ("capital" : "alpha_l"   : xs')  -> ('L', xs')
+   ("capital" : "alpha_m"   : xs')  -> ('M', xs')
+   ("capital" : "alpha_n"   : xs')  -> ('N', xs')
+   ("capital" : "alpha_o"   : xs')  -> ('O', xs')
+   ("capital" : "alpha_p"   : xs')  -> ('P', xs')
+   ("capital" : "alpha_q"   : xs')  -> ('Q', xs')
+   ("capital" : "alpha_r"   : xs')  -> ('R', xs')
+   ("capital" : "alpha_s"   : xs')  -> ('S', xs')
+   ("capital" : "alpha_t"   : xs')  -> ('T', xs')
+   ("capital" : "alpha_u"   : xs')  -> ('U', xs')
+   ("capital" : "alpha_v"   : xs')  -> ('V', xs')
+   ("capital" : "alpha_w"   : xs')  -> ('W', xs')
+   ("capital" : "alpha_x"   : xs')  -> ('X', xs')
+   ("capital" : "alpha_y"   : xs')  -> ('Y', xs')
+   ("capital" : "alpha_z"   : xs')  -> ('Z', xs')
+   ("left_square_bracket"   : xs')  -> ('[', xs')
+   ("reverse_solidus"       : xs')  -> ('\\', xs')
+   ("right_square_bracket"  : xs')  -> (']', xs')
+   ("circumflex_accent"     : xs')  -> ('^', xs')
+   ("low_line"              : xs')  -> ('_', xs')
+   ("grave_accent"          : xs')  -> ('`', xs')
+   ("small" : "alpha_a"     : xs')  -> ('a', xs')
+   ("small" : "alpha_b"     : xs')  -> ('b', xs')
+   ("small" : "alpha_c"     : xs')  -> ('c', xs')
+   ("small" : "alpha_d"     : xs')  -> ('d', xs')
+   ("small" : "alpha_e"     : xs')  -> ('e', xs')
+   ("small" : "alpha_f"     : xs')  -> ('f', xs')
+   ("small" : "alpha_g"     : xs')  -> ('g', xs')
+   ("small" : "alpha_h"     : xs')  -> ('h', xs')
+   ("small" : "alpha_i"     : xs')  -> ('i', xs')
+   ("small" : "alpha_j"     : xs')  -> ('j', xs')
+   ("small" : "alpha_k"     : xs')  -> ('k', xs')
+   ("small" : "alpha_l"     : xs')  -> ('l', xs')
+   ("small" : "alpha_m"     : xs')  -> ('m', xs')
+   ("small" : "alpha_n"     : xs')  -> ('n', xs')
+   ("small" : "alpha_o"     : xs')  -> ('o', xs')
+   ("small" : "alpha_p"     : xs')  -> ('p', xs')
+   ("small" : "alpha_q"     : xs')  -> ('q', xs')
+   ("small" : "alpha_r"     : xs')  -> ('r', xs')
+   ("small" : "alpha_s"     : xs')  -> ('s', xs')
+   ("small" : "alpha_t"     : xs')  -> ('t', xs')
+   ("small" : "alpha_u"     : xs')  -> ('u', xs')
+   ("small" : "alpha_v"     : xs')  -> ('v', xs')
+   ("small" : "alpha_w"     : xs')  -> ('w', xs')
+   ("small" : "alpha_x"     : xs')  -> ('x', xs')
+   ("small" : "alpha_y"     : xs')  -> ('y', xs')
+   ("small" : "alpha_z"     : xs')  -> ('z', xs')
+   ("left_curly_brace"      : xs')  -> ('{', xs')
+   ("vertical_line"         : xs')  -> ('|', xs')
+   ("right_curly_brace"     : xs')  -> ('}', xs')
+   ("tilde"                 : xs')  -> ('~', xs')
+   (x: xs) ->  error x
+
 parseChar :: [String] -> (Character, [String])
-parseChar (char : color : xs) =
-  let
-    c = case char of
-       "space_char"              -> ' '
-       "exclamation_mark"        -> '!'
-       "quotation_mark"          -> '"'
-       "number_sign"             -> '#'
-       "dollar_sign"             -> '$'
-       "percent_sign"            -> '%'
-       "ampersand"               -> '&'
-       "apostrophe"              -> '\''
-       "left_paranthesis"        -> '('
-       "right_paranthesis"       -> ')'
-       "asterisk"                -> '*'
-       "plus_sign"               -> '+'
-       "comma"                   -> ','
-       "hyphen_minus"            -> '-'
-       "full_stop"               -> '.'
-       "solidus"                 -> '/'
-       "digit_zero"              -> '0'
-       "digit_one"               -> '1'
-       "digit_two"               -> '2'
-       "digit_three"             -> '3'
-       "digit_four"              -> '4'
-       "digit_five"              -> '5'
-       "digit_six"               -> '6'
-       "digit_seven"             -> '7'
-       "digit_eight"             -> '8'
-       "digit_nine"              -> '9'
-       "colon"                   -> ':'
-       "semicolon"               -> ';'
-       "less_than_sign"          -> '<'
-       "equals_sign"             -> '='
-       "greater_than_sign"       -> '>'
-       "question_mark"           -> '?'
-       "commercial_at"           -> '@'
-       "capital_a"               -> 'A'
-       "capital_b"               -> 'B'
-       "capital_c"               -> 'C'
-       "capital_d"               -> 'D'
-       "capital_e"               -> 'E'
-       "capital_f"               -> 'F'
-       "capital_g"               -> 'G'
-       "capital_h"               -> 'H'
-       "capital_i"               -> 'I'
-       "capital_j"               -> 'J'
-       "capital_k"               -> 'K'
-       "capital_l"               -> 'L'
-       "capital_m"               -> 'M'
-       "capital_n"               -> 'N'
-       "capital_o"               -> 'O'
-       "capital_p"               -> 'P'
-       "capital_q"               -> 'Q'
-       "capital_r"               -> 'R'
-       "capital_s"               -> 'S'
-       "capital_t"               -> 'T'
-       "capital_u"               -> 'U'
-       "capital_v"               -> 'V'
-       "capital_w"               -> 'W'
-       "capital_x"               -> 'X'
-       "capital_y"               -> 'Y'
-       "capital_z"               -> 'Z'
-       "left_square_bracket"     -> '['
-       "reverse_solidus"         -> '\\'
-       "right_square_bracket"    -> ']'
-       "circumflex_accent"       -> '^'
-       "low_line"                -> '_'
-       "grave_accent"            -> '`'
-       "small_a"                 -> 'a'
-       "small_b"                 -> 'b'
-       "small_c"                 -> 'c'
-       "small_d"                 -> 'd'
-       "small_e"                 -> 'e'
-       "small_f"                 -> 'f'
-       "small_g"                 -> 'g'
-       "small_h"                 -> 'h'
-       "small_i"                 -> 'i'
-       "small_j"                 -> 'j'
-       "small_k"                 -> 'k'
-       "small_l"                 -> 'l'
-       "small_m"                 -> 'm'
-       "small_n"                 -> 'n'
-       "small_o"                 -> 'o'
-       "small_p"                 -> 'p'
-       "small_q"                 -> 'q'
-       "small_r"                 -> 'r'
-       "small_s"                 -> 's'
-       "small_t"                 -> 't'
-       "small_u"                 -> 'u'
-       "small_v"                 -> 'v'
-       "small_w"                 -> 'w'
-       "small_x"                 -> 'x'
-       "small_y"                 -> 'y'
-       "small_z"                 -> 'z'
-       "left_curly_brace"        -> '{'
-       "vertical_line"           -> '|'
-       "right_curly_brace"       -> '}'
-       "tilde"                   -> '~'
-   in
-   let
-     col = case color of
-        "black"    -> Black
-        "red"      -> Red
-        "green"    -> Green
-        "yellow"   -> Yellow
-        "blue"     -> Blue
-        "magenta"  -> Magenta
-        "cyan"     -> Cyan
-        "white"    -> White
-   in
-      (Character c col, xs)
+parseChar xs = (Character vis color, xs')
+    where
+        (vis, col : xs') = parseVisibleCharacter xs
+        color = case col of
+            "black"    -> Black
+            "red"      -> Red
+            "green"    -> Green
+            "yellow"   -> Yellow
+            "blue"     -> Blue
+            "magenta"  -> Magenta
+            "cyan"     -> Cyan
+            "white"    -> White

@@ -1,0 +1,33 @@
+include video
+
+let flickering_christmas_tree the list frame continuously
+    flicker_christmas_lights
+    extend_end christmas_tree
+
+let christmas_tree art xi x
+     v     .....2.....
+    / \    ....2|2....
+   (_. O   ...222|3...
+   /  ._)  ...2||222..
+  /O   o\  ..23|||12..
+ (__.    O .2222||||3.
+  /   O.__)..2|||12222
+ O  o    \ .1||3||||2.
+(_o_____o_)22322222122
+    ] [    ....1|1....
+
+--  Finds any 'o' or 'O' which are either red or yellow, and
+--  reverses the case and color.
+
+let flicker_christmas_lights the
+    fn frame frame
+    map_frame lambda x match x
+        case 
+            cell_full 
+                bind v either small alpha_o capital alpha_o 
+                bind c either red yellow
+            cell_full invert_case v match c
+                case red        yellow
+                case yellow     red
+        case _  x
+

@@ -16,8 +16,8 @@ My ascii art gallery (defined in examples/).
          $$$$    .$$F          It's still in active development. If
          $$$$   ,$$'           you encounter any bugs or issues,
          $$$$  ,B'             please let me know. Send me an email to
-         $$$R,f"               olekawaii@yahoo.com or make an issue
-         $RY*'                 at https://codeberg.org/olekawaii/thorn
+         $$$R,f"               olbuell@yahoo.com or make an issue at
+         $RY*'                 https://codeberg.org/olekawaii/thorn
        .$F"
       eF`                      Make sure to check out some examples
      !$       _                in examples/ and std/
@@ -43,8 +43,8 @@ let center_head the list frame loop art xii ix
   \ __. \   ..6|666|6...   ) __ (   ...6|66|6...   / .__ /  ...6|666|6..
    )     \  ...6|||||6..  /      \  ..6||||||6..  /     (   ..6|||||6...
   /       \ ..6|||||||6. /        \ .6||||||||6. /       \  .6|||||||6..
- '         ).6|||||||||6(          )6||||||||||6(         ` 6|||||||||6.
-          ' ..||||||||6.            .||||||||||. `          .6||||||||..
+ (         ).6|||||||||6(          )6||||||||||6(         ) 6|||||||||6.
+         -" ..|||||||66. `        " .6||||||||6. `-         .66|||||||..
 
 The source code looks nice because
   * No special characters are allowed in the code (this includes

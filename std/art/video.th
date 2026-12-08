@@ -72,13 +72,7 @@ let for the
 --  Returns the first frame of a video. Crashes
 --  if the video is empty
 
-let first_frame the
-    fn list frame frame
-    lambda cons x _    x    -- fails on nil
-
---  Makes the frame black and white
-
-let monochrome the fn frame frame dye_frame white
+let first_frame the fn list frame frame lambda cons x _ x  -- fails on nil
 
 -- duplicate the frame at a particular index (1-based)
 
@@ -97,3 +91,12 @@ let extend_end the
         case cons x nil         cons x lift_list x
         case cons x xs          cons x extend_end xs
         case nil                nil
+
+--  Layer all frames of the list x cells apart
+
+let layer_x_apart the
+    fn nat fn list frame frame
+    lambda x lambda f foldr
+        layer_frames
+        frame_new
+        continuously by x shift east f

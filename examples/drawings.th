@@ -1,4 +1,4 @@
-include frame chess
+include video
 
 let muchomor art xvi viii
   __c__,___     ..117117111.....
@@ -67,61 +67,4 @@ let nixos_logo art xxxii xvii
         /      \   \   \        ........4||||||4...6|||6........
        /   /\   \   \   \       .......4|||44|||4...6|||6.......
        \__/  \___\   \__/       .......4444..44444...6666.......
-
-
-let christmas_tree art xi x
-     v     .....2.....
-    / \    ....2|2....
-   (_. O   ...222|3...
-   /  ._)  ...2||222..
-  /O   o\  ..23|||12..
- (__.    O .2222||||3.
-  /   O.__)..2|||12222
- O  o    \ .1||3||||2.
-(_o_   _o_)2232|||2122
-    ]`[    ....222....
-
---  Takes a color transformation and applies it to every
---  cell in the frame whose character is an 'o' or 'O'
-
-let change_christmas_light_colors the
-    fn fn color color fn frame frame
-    lambda f map_frame
-        lambda c match c
-            case
-                cell_full bind v either small_o capital_o col
-                cell_full v f col
-            case _  c
-
-let flickering_christmas_tree the list frame
-    continuously
-        change_christmas_light_colors
-            lambda c match c
-                case red        yellow
-                case yellow     red
-                case x          complementary x   -- idk
-        replicate whole ii first_frame christmas_tree
-
-let italic_digits art vi iv
-  ___ ..777.  ___ ..777.  ___ ..777.  ___ ..777.  _  _..7..7
- //  \.77.|7   // ...77. '  )).7..77 ' _)).7.777 // //.77.77
-//  //77..77  //  ..77..  _.' ..777. _  \ .7.|7.//_// 77777.
-\__// 77777._//_  7777..//__  7777..(__// 77777.  //  ..77..
-  ____..7777  ___ ..777. _____.77777  ___ ..777.  ___ ..777.
- //_  .777.. //_ `.777.7 "  //.7..77 ((  ).77..7 //  \.77.|7
-    \ ....7.//  \ 77..7.  -/--..7777 .--' .7777. \__//.77777
-(__// 77777.\__// 77777.  //  ..77..(__)) 77777..__// 77777.
-
---  counter takes the number of digits and counts from 0 to the maximum
-
-let counter the
-    fn whole list frame
-    lambda n take power_whole n whole x foldr
-        lambda x lambda y layer x entirely shift_by pos vi zero y
-        nil
-        the list list frame reverse continuously
-            slow x
-            replicate n cycle italic_digits
-
-let italic_digits_in_a_row the frame layer_x_apart vi italic_digits
 

@@ -1,28 +1,13 @@
 include video
 
---                                    _:_
---            n,_      o    o  o  c  __|__     o      n,_
---  __ _ __  /.  \    / \    \v|v/   \_ _/    / \    /.  \  __ _ __
---  [ U U ] (_/)  \  (  /)   <...>   <...>   (  /)  (_/)  \ [ U U ]
---   |  -|    /  _/  <...>    )_(     )_(    <...>    /  _/  |  -|
---   |___|   _/ \_   _/ \_   _/ \_   _/ \_   _/ \_   _/ \_   |___|
---  (_____) (_____) (_____) (_____) (_____) (_____) (_____) (_____)
---
---     _       _       _       _       _       _       _       _
---   (  `)   (  `)   (  `)   (  `)   (  `)   (  `)   (  `)   (  `)
---   <...>   <...>   <...>   <...>   <...>   <...>   <...>   <...>
---   _/ \_   _/ \_   _/ \_   _/ \_   _/ \_   _/ \_   _/ \_   _/ \_
---  (_____) (_____) (_____) (_____) (_____) (_____) (_____) (_____)
-
 let chess_set the list frame match chess_pieces
     case
         cons k cons q cons b cons n cons r cons p nil
         lift_list layer_frames
-            by vi shift north layer_x_apart viii
-                cons r cons n cons b cons q cons k cons b cons n cons r nil
             layer_x_apart viii replicate whole viii p
-
-let n the cell cell_drill
+            by vi shift north layer_x_apart
+                viii
+                cons r cons n cons b cons q cons k cons b cons n cons r nil
 
 let chess_pieces art vii vii
   _:_  ..777..       .......       .......
@@ -40,12 +25,8 @@ let chess_pieces art vii vii
  _/ \_ .77|77. |___| .77777. _/ \_ .77|77.
 (_____)7777777(_____)7777777(_____)7777777
 
-let layer_x_apart the
-    fn nat fn list frame frame
-    lambda x lambda f foldr
-        layer_frames
-        frame_new
-        continuously by x shift east f
+--  when layered on the pieces, makes the left yellow and right
+--  red. If you do, always use clear_cell_effecs aftewrward.
 
 let chess_piece_color_filter the frame first_frame art vii vii
 3333111<<<<<<<
