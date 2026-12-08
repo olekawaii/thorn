@@ -121,8 +121,8 @@ match EXPRESSION               * pattern matching
 NAME                           * capture value into variable name
 _[NAME]                        * drop value
 CONSTRUCTOR [PATTERN]...       * match on constructor and its arguments
-bind NAME PATTERN              * in addition, capture value in NAME (@)
-either PATTERN PATTERN         * match either pattern (|)
+call_it NAME PATTERN           * refer to the value as NAME (@)
+either PATTERN PATTERN         * matches either pattern (|)
 
 Note that the syntax is designed to be very flexible. Everything is a
 tree and all the branches can be moved down to be standalone blocks.

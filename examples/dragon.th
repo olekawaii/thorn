@@ -61,7 +61,7 @@ _     3.....__    33....___   333...___,  3333..___)  1333.. __)  .113..
  '_)  .311.. ( `  .3.1.. (_   .13... .__  .113..   __ ...11.     _.....1
     _.....13     ......1      ......      ......      ......      ......
 
-let right_half the fn palette list frame lambda bind p palette s _ _ layer
+let right_half the fn palette list frame lambda call_it p palette s _ _ layer
     layer
         entirely shift_by pos vi pos vi layer
             cycle for iii rotate_right entirely shift_by pos xiv pos ii fire

@@ -691,7 +691,7 @@ fn parse_pattern_helper<'a>(
 ) -> Result<(u16, Option<BlockTraversal<'a>>)> {
     let (token, root_mark, bt) = bt.next_token_in_line()?;
     match token {
-        Token::Keyword(Keyword::Bind) => {
+        Token::Keyword(Keyword::CallIt) => {
             let (name, mark, bt) = bt.expect_word()?;
             assert!(!name.starts_with('_')); // TODO
             let number_of_local_copy = local_vars.vars.len() as u32;

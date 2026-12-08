@@ -24,8 +24,8 @@ let flicker_christmas_lights the
     map_frame lambda x match x
         case 
             cell_full 
-                bind v either small alpha_o capital alpha_o 
-                bind c either red yellow
+                call_it v either small alpha_o capital alpha_o
+                call_it c either red yellow
             cell_full invert_case v match c
                 case red        yellow
                 case yellow     red

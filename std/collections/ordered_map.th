@@ -71,7 +71,7 @@ forall a b let _unsafe_apply_to_ordered_map_pair_helper the
     lambda key lambda ff lambda f lambda tree match tree
         case empty              ff empty
         case
-            node bind root tuple k _ left right
+            node call_it root tuple k _ left right
             match f key k
                 case eq                 ff tree
                 case lt                 node
