@@ -4,7 +4,8 @@ include list char color
 --  at the bottom. It shouldn't go over 80x24 cells in size.
 
 type frame contains
-    frame list list cell
+    frame
+        list list cell
 
 let frame_new the frame frame nil
 
@@ -24,7 +25,7 @@ let frame_new the frame frame nil
 --  block syntax.
 
 type cell contains
-    cell_full visible_character color   -- cell with an ascii char
+    cell_full visible_character color   -- cell with an ascii char + color
     cell_space                          -- space character
     cell_hole                           -- hole (transparent)
     cell_drill                          -- makes cells beneath holes
@@ -39,15 +40,22 @@ let layer_cells the
         case cell_drill                 const x
         case cell_recolor c             dye_cell c
 
---  Remove any drills or recolor cells from a frame.
-
 let clear_cell_effects the fn cell cell lambda x match x
     case either cell_drill cell_recolor _    cell_hole
     case _                                   x
 
+--  Remove any drills or recolors from a frame.
+
 let clear_frame_effects the
     fn frame frame
     map_frame clear_cell_effects
+
+--  Layer a frame with effects onto a frame, clearing any
+--  leftover effects afteward.
+
+let layer_frame_effect the
+    fn frame fn frame frame
+    lambda e lambda f clear_frame_effects layer_frames e f
 
 let map_over_char the
     fn fn visible_character visible_character fn cell cell
@@ -71,8 +79,11 @@ let dye_frame the
     fn color fn frame frame
     lambda c map_frame dye_cell c
 
+--  Same as repeat but specific to frames, to avid problems
+--  with type inference. Repeatedly applies a function n
+--  times.
 
-let by the fn nat fn fn frame frame fn frame frame repeat
+let by the fn whole fn fn frame frame fn frame frame repeat
 
 --  make the frame's grid 80 by 24 cells
 
@@ -88,14 +99,14 @@ let shift_by the
     fn int fn int fn frame frame
     lambda x lambda y match
         the fn frame frame match x
-            case pos a      by a shift east
-            case neg a      by a shift west
-            case zero       identity
+            case pos a                      by whole a shift east
+            case neg a                      by whole a shift west
+            case zero                       identity
         case fx match
             the fn frame frame match y
-                case pos a      by a shift north
-                case neg a      by a shift south
-                case zero       identity
+                case pos a                      by whole a shift north
+                case neg a                      by whole a shift south
+                case zero                       identity
             case fy compose fx fy
 
 type direction contains

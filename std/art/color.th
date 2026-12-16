@@ -43,5 +43,7 @@ let next_color the fn color color lambda x match x
 --  get the color on the opposite side of the rgb color wheel.
 --  black and white are uneffected
 
-let complementary the fn color color repeat iii next_color
+let complementary the fn color color repeat
+    whole iii
+    next_color
 

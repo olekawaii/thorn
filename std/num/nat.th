@@ -37,7 +37,7 @@ let power_nat the
 --  zero, it returns a whole number, which has
 --  a zero variant.
 
-let decrement_nat the fn nat whole lambda x pred x
+let decrement_nat the fn nat whole pred
 
 let compare_nat the
     fn nat fn nat ordering
@@ -79,7 +79,7 @@ let gcd_helper the
             x
             y
 
---  find the least common multiple of two nats
+--  Find the least common multiple of two nats
 
 let lcm the fn nat fn nat nat
     lambda x lambda y
@@ -88,24 +88,6 @@ let lcm the fn nat fn nat nat
             case some x                  match x
                 case pred one                i
                 case pred succ x             x
-
-type coordinate contains
-    coordinate int int
-
-forall a let repeat the
-    fn nat fn fn a a fn a a
-    lambda count lambda f lambda x match count
-        case one                  f x
-        case succ new_count       f repeat new_count f x
-
-let sum_coordinate the
-    fn coordinate fn coordinate coordinate
-    lambda coordinate x_i y_i lambda coordinate x_ii y_ii
-        coordinate sum_int x_i x_ii sum_int y_i y_ii
-
-let eq_coordinate the
-    fn coordinate fn coordinate bool
-    lambda coordinate a b lambda coordinate c d  and eq_int a c eq_int b d
 
 --  The first hundred nats using roman numerals
 

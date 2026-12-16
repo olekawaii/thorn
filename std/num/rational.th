@@ -1,0 +1,8 @@
+include int nat combinators
+
+type rational contains
+    fraction int nat
+
+let int_to_rational the fn int rational flip fraction one
+
+-- XXX implement when I find a use for it

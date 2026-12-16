@@ -5,7 +5,7 @@ let chess_set the list frame match chess_pieces
         cons k cons q cons b cons n cons r cons p nil
         lift_list layer_frames
             layer_x_apart viii replicate whole viii p
-            by vi shift north layer_x_apart
+            shift_by zero pos vi layer_x_apart
                 viii
                 cons r cons n cons b cons q cons k cons b cons n cons r nil
 
@@ -26,7 +26,8 @@ let chess_pieces art vii vii
 (_____)7777777(_____)7777777(_____)7777777
 
 --  when layered on the pieces, makes the left yellow and right
---  red. If you do, always use clear_cell_effecs aftewrward.
+--  red. Use (layer_frame_effect chess_piece_color_filter f) to
+--  apply it to frame f.
 
 let chess_piece_color_filter the frame first_frame art vii vii
 3333111<<<<<<<

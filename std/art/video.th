@@ -64,7 +64,7 @@ let rotate_right the
 --  apply a function to video n times
 
 let for the
-    fn nat fn
+    fn whole fn
         fn list frame list frame
         fn list frame list frame
     repeat
@@ -79,18 +79,18 @@ let first_frame the fn list frame frame lambda cons x _ x  -- fails on nil
 let extend_at the
     fn nat fn list frame list frame
     lambda i lambda v match tuple i v
-        case tuple _      nil           nil
-        case tuple succ a cons x xs     cons x extend_at a xs
-        case tuple one    cons x xs     cons x cons x xs
+        case tuple _      nil               nil
+        case tuple succ a cons x xs         cons x extend_at a xs
+        case tuple one    cons x xs         cons x cons x xs
 
 --  duplicate the last frame
 
 let extend_end the
     fn list frame list frame
     lambda x match x
-        case cons x nil         cons x lift_list x
-        case cons x xs          cons x extend_end xs
-        case nil                nil
+        case cons x nil                     cons x lift_list x
+        case cons x xs                      cons x extend_end xs
+        case nil                            nil
 
 --  Layer all frames of the list x cells apart
 
@@ -99,4 +99,4 @@ let layer_x_apart the
     lambda x lambda f foldr
         layer_frames
         frame_new
-        continuously by x shift east f
+        continuously shift_by pos x zero f

@@ -5,7 +5,7 @@ include
     squish
     drawings
 
-let main the list frame dragon palette_default
+let main the list frame dragon
 
 --  If you want to pick the options for th2gif, uncomment
 
@@ -16,7 +16,7 @@ let main the list frame dragon palette_default
 --              unifont                         -- font
 --              gruvbox_material_dark_hard      -- theme
 --              fps v                           -- fps
---          dragon palette_default              -- video
+--          dragon                              -- video
 
 --  A note about main's return type; main's type can be whatever
 --  you want, but if you want it to be interpretable by 

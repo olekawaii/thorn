@@ -7,7 +7,7 @@ include bool ordering nat int
 type whole contains
     pred nat
 
-let whole the fn nat whole lambda x pred succ x
+let whole the fn nat whole compose pred succ
 
 let nat_to_whole the fn nat whole nat_to_whole   -- just an alias
 
@@ -76,3 +76,13 @@ let power_whole the
         case tuple pred one      _             whole one
         case tuple _             pred one      whole_zero
         case tuple pred succ p   pred succ v   whole power_nat p v
+
+--  Apply a function n times
+
+forall a let repeat the
+    fn whole fn fn a a fn a a
+    lambda n lambda f lambda x foldr
+        apply
+        x
+        the list fn a a replicate n f
+

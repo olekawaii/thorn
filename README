@@ -157,6 +157,10 @@ Instead, we need to do
                                       '---'   ( ___ )  j[]L    ( -o- )
 Indentation acts like paranthesis.     ! !     V   V    JL      `v v
 
+converting this C code to thorn:
+    bool x = !( ( !false || true ) && !( true && false ) )
+    let x the bool not and or not false true not and true false
+
 ========================   ALGEBRAIC TYPES   ===========================
 
 Thorn has algebraic types and generics. The forall keyword is used to
@@ -267,24 +271,23 @@ variable name like so (colors defined in std/art/color.th)
 Now, instead of the tail being hardcoded cyan, the calling function
 decides its color. Here's the table of supported art syntax
 
-       +------+-------+-----------------------------------------+
-       | left | right |                 effect                  |
-       +------+-------+-----------------------------------------+
-       | CHAR | 1     | Red                                     |
-       | CHAR | 2     | Green                                   |
-       | CHAR | 3     | Yellow                                  |
-       | CHAR | 4     | Blue                                    |
-       | CHAR | 5     | Magenta                                 |
-       | CHAR | 6     | Cyan                                    |
-       | CHAR | 7     | White                                   |
-       | CHAR | VAR   | Uses VAR as the color                   |
-       |      | |     | Space cell                              |
-       |      | .     | Hole (transparent)                      |
-       |      | @     | Drill (makes all cells beneath holes)   |
-       | VAR  | #     | layers the frame VAR on top             |
-       | VAR  | ?     | uses the cell VAR instead               |
-       | VAR  | <     | recolor cell bolew to color VAR         |
-       +------+-------+-----------------------------------------+
+         left   right                   effect
+       ----------------------------------------------------------
+         CHAR   1       Red
+         CHAR   2       Green
+         CHAR   3       Yellow
+         CHAR   4       Blue
+         CHAR   5       Magenta
+         CHAR   6       Cyan
+         CHAR   7       White
+         CHAR   VAR     Uses VAR as the color
+                |       Space cell
+                .       Hole (transparent)
+                @       Drill (makes all cells beneath holes)
+         VAR    #       layers the frame VAR on top
+         VAR    ?       uses the cell VAR instead
+         VAR    <       recolor cell bolew to color VAR
+       ---------------------------------------------------------
        where    VAR  is a single-letter variable name
                 CHAR is a visible ASCII character
 
@@ -294,20 +297,22 @@ custom palette type.
 
     include video
 
-    let main the list frame dragon_roar dragon_p_default
+    let main the list frame dragon_roar palette_dragon_default
 
-    type dragon_p contains
-        dragon_p
+    type palette_dragon contains
+        palette_dragon
             color    -- skin
             color    -- bone
             color    -- eye
             color    -- wing
 
-    let dragon_p_default the dragon_p dragon_p cyan white yellow green
+    let palette_dragon_default the
+        palette_dragon
+        palette_dragon cyan white yellow green
 
     let dragon_roar the
-        fn dragon_p list frame
-        lambda dragon_p s b e _  entirely shift south art xiii vii
+        fn palette_dragon list frame
+        lambda palette_dragon s b e _ entirely shift south art xiii vii
             .            b.............            b............
              ),__        .bbss........ ),__        .bbss........
               ( o`---~~^;..s|essssssss  ( o`---~~^;..s|essssssss
@@ -325,16 +330,14 @@ custom palette type.
 
 =====================   COMPOSING ANIMATIONS   =========================
 
-In the obove example, I defined dragon_roar and dragon_tail, as well as
-the center_head in the introduction. As suspected, these are parts of
-one larger animation. A major benefit of splitting them up by parts is
-reducing the ammount of repetitive art that has to be drawn. For
-instance, the dragon in total has 12 frames of animation, but the tail
-only ever has 2. It would be a waste of space and time to have to draw
-the tail swinging for 12 frames.
-
-Most animations can be composed through a combination of layers, shifts,
-and concatinations.
+Above, I defined dragon_roar, dragon_tail, and the center_head in the
+introduction. As suspected, these are parts of one larger animation. A
+major benefit of splitting them up by parts is reducing the ammount of
+repetitive art that has to be drawn. For instance, the dragon in total
+has 12 frames of animation, but the tail only ever has 2. It would be a
+waste of space and time to have to draw the tail swinging for 12 frames,
+not to mention how difficult it would be to modify. Most animations can
+be composed through a combination of layers, shifts, and concatinations.
 
     cat a b         concatinates 2 videos (lists) into a single video.
                     Since a video is just a list of frames, any
@@ -365,10 +368,14 @@ and concatinations.
                     than n, v is returned as is. The type of n is whole
                     so use (whole xiv) instead of (xiv).
 
-    see std/art/frame.th and std/collections/list for other functions
+    extend_at n v   takes the frame's index (1-based) and duplicates
+                    it. See also extend_end in std/art/video
 
-to merge center_head and dragon_tail into a single animation (a
-head with a tail):
+See std/art/frame.th, std/art/video.th, and std/collections/list.th for
+other useful functions.
+
+to merge center_head and dragon_tail into a single animation (a head
+with a tail):
 
     let abomination the list frame
         take whole vi                 -- lcm of 3 and 2 (lengths)
